@@ -17,7 +17,9 @@
   on line 1). Many reports of one rule describe the system: add the missing token or variant instead.
 - Conventional Commits: `type(scope): subject`, imperative, lowercase, at most 72 chars, no period; types `feat fix
   refactor perf test docs style build ci chore revert`; `!` or `BREAKING CHANGE:` for breaking changes; scope = the
-  feature folder; one logical change per commit. Never `--no-verify`: fix what the hook reports.
+  feature folder; one logical change per commit. Never `--no-verify`: fix what the hook reports. A `/wish` run
+  commits on its own branch as `wish(<slug>): …`; squash it into one Conventional Commit when merging. Files under
+  `bench/` and `tests/locked/` are a wish's locked proof: never edit them; only a human approves a change.
 - CHANGELOG.md comes from the commits, never by hand: `vp dlx git-cliff --bump -o CHANGELOG.md` at release, then tag
   `vX.Y.Z` (SemVer).
 - README.md, in this order: one-line purpose, screenshot, Getting started (`vp install`, `vp dev`), Scripts, Project

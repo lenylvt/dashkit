@@ -50,6 +50,7 @@ load the skill on the right with the Skill tool and follow it; if two fit, the f
 | One component under every scenario / all its states / several versions | `break` / `state-machine` / `variant` |
 | How a site or an effect was built | `explain-interface` |
 | Prose for people: README, docs, emails, release notes | `deslop` |
+| A number to move: faster, smaller, fewer errors (measured, with a locked proof) | `/wish <goal>` (skill `wish`) |
 | Work alone for a while / find automations worth adding | `afk` / `upskill` |
 
 ## Installed
