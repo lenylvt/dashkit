@@ -100,6 +100,8 @@ export default defineConfig({
             `${DESIGN_SYSTEM}/foundations`,
             `${DESIGN_SYSTEM}/primitives`,
             `${DESIGN_SYSTEM}/molecules`,
+            // DashKit: the navigation, commands and data plumbing every page shares.
+            "src/web/dashkit",
             "src/web/features",
             "src/web/routes",
           ],

@@ -12,8 +12,10 @@ import { applySystemTheme } from "../design-system/foundations/theme";
 import { CommandMenuProvider } from "../design-system/molecules/command-menu-provider";
 import { ToastProvider } from "../design-system/primitives/toast";
 import { TooltipProvider } from "../design-system/primitives/tooltip";
+import { DashKitProvider } from "../dashkit/dashkit-provider";
 import { routeTree } from "../route-tree.gen";
 import { appHotkeys } from "./app-hotkeys";
+import { dashkit } from "./dashkit";
 
 applySystemTheme();
 
@@ -40,7 +42,9 @@ createRoot(root).render(
             <TooltipProvider>
               <ToastProvider>
                 <CommandMenuProvider>
-                  <RouterProvider router={router} />
+                  <DashKitProvider config={dashkit}>
+                    <RouterProvider router={router} />
+                  </DashKitProvider>
                 </CommandMenuProvider>
               </ToastProvider>
             </TooltipProvider>

@@ -1,53 +1,44 @@
-import { useAppHotkeys, useHotkey } from "@tanstack/react-hotkeys";
 import { useNavigate } from "@tanstack/react-router";
 
-import { BellIcon, GridIcon } from "../design-system/foundations/icons";
-import { CommandMenu } from "../design-system/molecules/command-menu";
-import { useCommandMenu } from "../design-system/molecules/command-menu-provider";
-import { useToast } from "../design-system/primitives/toast";
+import type { CommandGroup } from "../design-system/molecules/command-menu";
+import { GridIcon, MoonIcon, SettingsIcon, SunIcon } from "../design-system/foundations/icons";
+import { setThemePreference, useThemePreference } from "../design-system/foundations/theme";
+import { DashKitCommandMenu } from "../dashkit/commands/dashkit-command-menu";
+import { THEME_OPTIONS } from "../features/settings";
+
+const THEME_ICONS = { system: SettingsIcon, light: SunIcon, dark: MoonIcon } as const;
 
 /**
- * The app's one command menu, mounted in the root route so ⌘K works on every page. Each command
- * reuses the hotkey of the same action from app-hotkeys.ts.
+ * The app's one command menu, mounted in the root route so ⌘K works on every page. Pages and their
+ * actions come from the routes; this adds what belongs to no page.
  */
 export function AppCommandMenu() {
-  const { isOpen, setIsOpen, toggle } = useCommandMenu();
-  const appHotkeys = useAppHotkeys();
   const navigate = useNavigate();
-  const toast = useToast();
-  useHotkey(appHotkeys["command-menu.open"], toggle);
-  useHotkey(appHotkeys["go.design-system"], () => void navigate({ to: "/design-system" }));
+  const themePreference = useThemePreference();
+
+  const appearance: CommandGroup = {
+    label: "Appearance",
+    commands: THEME_OPTIONS.filter((option) => option.value !== themePreference).map((option) => ({
+      id: `theme:${option.value}`,
+      label: `Theme: ${option.label}`,
+      icon: THEME_ICONS[option.value],
+      run: () => setThemePreference(option.value),
+    })),
+  };
+
+  const develop: CommandGroup = {
+    label: "Develop",
+    commands: [
+      {
+        id: "develop:design-system",
+        label: "Open the design system",
+        icon: GridIcon,
+        run: () => void navigate({ to: "/design-system" }),
+      },
+    ],
+  };
 
   return (
-    <CommandMenu
-      open={isOpen}
-      onOpenChange={setIsOpen}
-      placeholder="Search or jump to…"
-      groups={[
-        {
-          label: "Navigation",
-          commands: [
-            {
-              id: "go.design-system",
-              label: "Go to the design system",
-              icon: GridIcon,
-              hotkey: appHotkeys["go.design-system"].hotkey ?? undefined,
-              run: () => void navigate({ to: "/design-system" }),
-            },
-          ],
-        },
-        {
-          label: "Actions",
-          commands: [
-            {
-              id: "toast.show",
-              label: "Show a notification",
-              icon: BellIcon,
-              run: () => toast.show({ title: "Hello from the command menu" }),
-            },
-          ],
-        },
-      ]}
-    />
+    <DashKitCommandMenu commands={import.meta.env.DEV ? [appearance, develop] : [appearance]} />
   );
 }
