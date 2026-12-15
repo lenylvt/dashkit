@@ -259,6 +259,12 @@ export function buildRegistry(sources: RegistrySources): Registry {
         return;
       }
       (entry.isDev ? devDependencies : dependencies)[packageName] = entry.version;
+      // A package that ships no types needs its DefinitelyTyped twin, or the project fails tsc.
+      const typesName = `@types/${packageName.startsWith("@") ? packageName.slice(1).replace("/", "__") : packageName}`;
+      const types = packageEntry(typesName);
+      if (types !== undefined) {
+        devDependencies[typesName] = types.version;
+      }
     };
     for (const path of itemFiles) {
       for (const target of localImports(path)) {
