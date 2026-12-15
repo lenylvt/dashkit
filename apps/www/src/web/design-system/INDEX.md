@@ -49,6 +49,7 @@ molecules are built from primitives; features build from both. Imports only go d
 - Input: a one-line text field, with an optional icon and trailing content; inside Field for its label and error. For a number use NumberField, a value from a list Combobox, suggestions Autocomplete, a one-time code OtpField. `@/web/design-system/primitives/input`
 - Textarea: several lines of text (a description, a note), growing from three lines, with the same edge and states as Input. Pair it with a Field. `@/web/design-system/primitives/textarea`
 - CodeBlock: a command or a short snippet in mono with a CopyButton, scrolling sideways when long (install commands, API keys, config). Prose code goes in `.typeset`. `@/web/design-system/primitives/code-block`
+- Turnstile: Cloudflare's bot check on a public form (sign-up, contact); invisible unless Cloudflare needs a click (`appearance` interaction-only | always), follows the theme, hands `onToken` the proof the server checks. `@/web/design-system/primitives/turnstile`
 - CopyButton: copies a value and confirms in place (copy icon swaps to a check, tooltip says "Copied"). `@/web/design-system/primitives/copy-button`
 - Kbd: one key cap. Use Shortcut to show a whole shortcut. `@/web/design-system/primitives/kbd`
 - Shortcut: the key caps of a chord or a "G then I" sequence, for the user's platform. `@/web/design-system/primitives/shortcut`

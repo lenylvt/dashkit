@@ -15,6 +15,8 @@ import { NumberField } from "@/web/design-system/primitives/number-field";
 import { Progress } from "@/web/design-system/primitives/progress";
 import { RadioGroup } from "@/web/design-system/primitives/radio-group";
 
+import { TurnstileDemo } from "./turnstile-demo";
+
 const SPEEDS = [
   { value: "standard", label: "Standard", description: "Arrives in 4 to 6 days." },
   { value: "express", label: "Express", description: "Arrives tomorrow before noon." },
@@ -105,6 +107,9 @@ export function FormsSection() {
       </Card.Panel>
       <Card.Panel>
         <Meter label="Storage used" value={0.72} max={1} format={{ style: "percent" }} />
+      </Card.Panel>
+      <Card.Panel className="sm:col-span-2">
+        <TurnstileDemo />
       </Card.Panel>
     </Card.Root>
   );
