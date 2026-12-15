@@ -1,7 +1,5 @@
-import { useNavigate } from "@tanstack/react-router";
-
 import type { CommandGroup } from "../design-system/molecules/command-menu";
-import { GridIcon, MoonIcon, SettingsIcon, SunIcon } from "../design-system/foundations/icons";
+import { MoonIcon, SettingsIcon, SunIcon } from "../design-system/foundations/icons";
 import { setThemePreference, useThemePreference } from "../design-system/foundations/theme";
 import { DashKitCommandMenu } from "../dashkit/commands/dashkit-command-menu";
 import { THEME_OPTIONS } from "../features/settings";
@@ -13,7 +11,6 @@ const THEME_ICONS = { system: SettingsIcon, light: SunIcon, dark: MoonIcon } as 
  * actions come from the routes; this adds what belongs to no page. Add-ons add theirs where they mount (auth: in its layout).
  */
 export function AppCommandMenu() {
-  const navigate = useNavigate();
   const themePreference = useThemePreference();
 
   const appearance: CommandGroup = {
@@ -26,19 +23,5 @@ export function AppCommandMenu() {
     })),
   };
 
-  const develop: CommandGroup = {
-    label: "Develop",
-    commands: [
-      {
-        id: "develop:design-system",
-        label: "Open the design system",
-        icon: GridIcon,
-        run: () => void navigate({ to: "/design-system" }),
-      },
-    ],
-  };
-
-  return (
-    <DashKitCommandMenu commands={import.meta.env.DEV ? [appearance, develop] : [appearance]} />
-  );
+  return <DashKitCommandMenu commands={[appearance]} />;
 }

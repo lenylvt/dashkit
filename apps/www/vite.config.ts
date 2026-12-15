@@ -59,6 +59,8 @@ export default defineConfig({
   fmt: {
     ignorePatterns: [
       "dist/**",
+      // Skills are third-party guides with their own style.
+      ".claude/**",
       ".cloudflare/**",
       "src/web/route-tree.gen.ts",
       "src/api/features.gen.ts",
@@ -84,6 +86,7 @@ export default defineConfig({
     ignorePatterns: [
       ...(cloudflareLint.ignorePatterns ?? []),
       "dist/**",
+      ".claude/**",
       ".cloudflare/**",
       "src/web/route-tree.gen.ts",
       "src/api/features.gen.ts",
