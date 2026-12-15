@@ -1,31 +1,34 @@
-<!--VITE PLUS START-->
+# DashKit
 
-# Using Vite+, the Unified Toolchain for the Web
+A dashboard starter: Vite+ (`vp`) web app and Hono API on one Cloudflare Worker, D1 through Drizzle, Better Auth. Build from what exists; read `src/web/design-system/INDEX.md` before any UI.
 
-This project is using Vite+, a unified toolchain built on top of Vite, Rolldown, Vitest, tsdown, Oxlint, Oxfmt, and Vite Task. Vite+ wraps runtime management, package management, and frontend tooling in a single global CLI called `vp`. Vite+ is distinct from Vite, and it invokes Vite through `vp dev` and `vp build`. Run `vp help` to print a list of commands and `vp <command> --help` for information about a specific command.
+## Commands beyond vp dev / check / test / build
 
-Docs are local at `node_modules/vite-plus/docs` or online at https://viteplus.dev/guide/.
+- `vp run dashkit add resource <word> [--plural <word>]`: a whole resource in the shape of projects. Then shape its fields (table, `src/shared/<plural>.ts`, form, columns, page) and run `vp run db:generate`.
+- `vp run db:generate` after any change to `src/shared/db/schema.ts`; `vp run db:migrate:local` to apply locally (`cf d1 migrations apply` takes only a remote ID).
+- `vp run cf-typegen` after a binding changes in `cloudflare.config.ts`.
+- Run TypeScript files with `vpx <file>`; Vite+ docs are in `node_modules/vite-plus/docs`.
 
-## Built-in Commands vs Scripts
+## Map
 
-`vp <name>` runs a built-in command. `vp run <name>` runs a `package.json` script or a `vite.config.ts` task. Scripts cannot overwrite built-ins, so `vp dev` and `vp run dev` may do different things. Check `package.json` and `vite.config.ts` first, and run `vp run <name>` when the project defines a script or task with that name.
+- `src/web/dashkit/`: the kit between the design system and features. `navigation/` builds the sidebar, ⌘K "Go to", "G then <letter>" hotkeys, breadcrumb and titles from each route's `staticData` (`title`, `nav: { group, icon, hotkey, actions }`); `DashboardPage` frames every page. `forms/` is `useAppForm` with the system's fields. `resources/` holds `readResponse`, `ApiError`, `useOptimisticMutation`, `useSearchText`. `commands/` takes page commands for ⌘K.
+- `src/web/app/dashkit.ts`: the app's name, icon and sidebar groups (typed: a route's `nav.group` must be one of them).
+- Features (same name on both sides): `auth` (sign-in, owner setup, sign-out), `projects` (the reference resource), `overview`, `settings`, `gallery` (the design system at /design-system, dev only in the menu), `setup` (api: is the workspace empty).
+- `src/api/lib/`: `auth.ts` (Better Auth per request), `session.ts` (`withSession`, `requireUser`, `requireAdmin`), `rate-limit.ts`, `sql.ts` (`contains`), `test-env.test-utils.ts` (a workerd D1 for API tests).
+- `src/shared/list-query.ts`: one schema for a list's page, sort, direction and search, read by the API and the page URL alike.
 
-## Running Scripts
+## Decisions
 
-Run TypeScript and JavaScript files with `vpx <file>`, for example `vpx ./scripts/seed.ts --dry-run`. It handles enums, decorators, JSX, and tsconfig `paths`, so do not add `tsx` or `ts-node` to run scripts. `vpx --watch <file>` reruns the file when a file it uses changes, in place of `tsx watch`. `vp node <file>` runs plain Node.js.
+- Owner: only `OWNER_EMAIL` can create the first account, which becomes the admin; sign-up then closes and admins invite.
+- A resource deletes softly (`deletedAt`) so its toast offers Undo; lists filter deleted rows out.
+- Mutations write the cache first (`useOptimisticMutation`), roll back with a toast and Retry, then refetch.
+- Lists keep every view setting in the URL; defaults are stripped from it (`stripSearchParams`); the search text reaches the URL once typing pauses.
+- A record route sets its title with `pageTitle(name, dashkit.name)` in `head`; the breadcrumb shows the name alone.
 
-## Tool Versions
+## Traps
 
-Run `vp toolchain` to show versions and relationships in the active Vite+
-release. Add a tool name to select part of the graph. For example, run
-`vp toolchain vite`. Use `--global` to ignore the local `vite-plus` package. Use
-`vp why <package>` to show the package-manager dependency graph.
-
-## Review Checklist
-
-- [ ] Run `vp install` after pulling remote changes and before getting started.
-- [ ] Run `vp check` and `vp test` to format, lint, type check and test changes.
-- [ ] Check if there are `vite.config.ts` tasks or `package.json` scripts necessary for validation, run via `vp run <script>`.
-- [ ] If setup, runtime, or package-manager behavior looks wrong, run `vp env doctor` and include its output when asking for help.
-
-<!--VITE PLUS END-->
+- Route files import `validateSearch` schemas and queries from their own files, never a feature's `index.ts`: route options sit in the entry chunk, and the index drags the whole feature in.
+- `scripts/dashkit/templates/` are the projects files with names as «resource»: after changing a projects file, regenerate its template, or `render-resource.test.ts` fails and says which.
+- D1 refuses a statement with more than 100 bound parameters, which local SQLite accepts: chunk growing lists.
+- `.cloudflare/types` (the `Env` type) is generated and ignored by git: `vp run cf-typegen` on a fresh clone.
+- Better Auth tables in `schema.ts` came from `@better-auth/cli`; regenerate them, don't hand-edit, when adding an auth plugin.
