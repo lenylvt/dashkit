@@ -1,0 +1,495 @@
+/*
+ * CSS transitions for Base UI parts, which mark an entering element with [data-starting-style] and a
+ * leaving one with [data-ending-style]. Timings follow the spring tiers in springs.ts: fast 150ms,
+ * moderate 250ms, slow 350ms in; exits one step quicker and more subtle. CSS, not Motion, so an
+ * interrupted open or close reverses from where it is.
+ */
+
+/* Menus, selects, popovers: scale from the trigger (Base UI sets --transform-origin) with a fade. */
+@utility transition-popup {
+  transform-origin: var(--transform-origin);
+  transition-property: opacity, scale, filter;
+  transition-duration: var(--duration-moderate);
+  transition-timing-function: var(--ease-out);
+  &[data-starting-style] {
+    opacity: 0;
+    scale: 0.97;
+  }
+  &[data-ending-style] {
+    opacity: 0;
+    scale: 0.99;
+    filter: blur(4px);
+    transition-duration: var(--duration-moderate-exit);
+  }
+}
+
+/* Tooltips: in after the provider's delay, instantly for a neighbour ([data-instant]), out at once. */
+@utility transition-tooltip {
+  transform-origin: var(--transform-origin);
+  transition-property: opacity, scale;
+  transition-duration: var(--duration-fast);
+  transition-timing-function: var(--ease-out);
+  &[data-starting-style] {
+    opacity: 0;
+    scale: 0.97;
+  }
+  &[data-ending-style],
+  &[data-instant] {
+    transition-duration: 0ms;
+  }
+}
+
+/* Used all day (command menu): appears at once, only fades out. */
+@utility transition-instant-in {
+  transition-property: opacity;
+  transition-duration: 0ms;
+  &[data-ending-style] {
+    opacity: 0;
+    transition-duration: var(--duration-fast-exit);
+    transition-timing-function: var(--ease-out);
+  }
+}
+
+@utility transition-backdrop {
+  transition-property: opacity;
+  transition-duration: var(--duration-slow);
+  transition-timing-function: var(--ease-out);
+  &[data-starting-style],
+  &[data-ending-style] {
+    opacity: 0;
+  }
+  &[data-ending-style] {
+    transition-duration: var(--duration-slow-exit);
+  }
+}
+
+/* Dialogs are large: they barely scale. */
+@utility transition-dialog {
+  transition-property: opacity, scale, filter;
+  transition-duration: var(--duration-slow);
+  transition-timing-function: var(--ease-out);
+  &[data-starting-style] {
+    opacity: 0;
+    scale: 0.99;
+  }
+  &[data-ending-style] {
+    opacity: 0;
+    scale: 0.99;
+    filter: blur(4px);
+    transition-duration: var(--duration-slow-exit);
+  }
+}
+
+/* A side panel slides in from its edge over part of its width, and follows a swipe. */
+@utility transition-panel {
+  translate: var(--drawer-swipe-movement-x, 0) 0;
+  transition-property: opacity, translate, filter;
+  transition-duration: var(--duration-slow);
+  transition-timing-function: var(--ease-out);
+  &[data-starting-style] {
+    opacity: 0;
+    translate: 70% 0;
+  }
+  /* Leaves softer than it came: a shorter distance and a blur. */
+  &[data-ending-style] {
+    opacity: 0;
+    translate: 30% 0;
+    filter: blur(4px);
+    transition-duration: var(--duration-slow-exit);
+  }
+  /* A panel on the left (navigation, or any drawer in RTL) comes from and leaves to the left. */
+  &[data-swipe-direction="left"][data-starting-style] {
+    translate: -70% 0;
+  }
+  &[data-swipe-direction="left"][data-ending-style] {
+    translate: -30% 0;
+  }
+  &[data-swiping] {
+    transition-duration: 0ms;
+  }
+}
+
+/*
+ * Sidebar collapse (Interfaces issue 10). The width follows on the slow tier, the one width
+ * animation allowed: the page reflows beside it once, not per frame of a loop. Labels fade at the
+ * same time, never swapped at once, so mid-way none is clipped and no row sits empty too early;
+ * icons never move. AppShell marks the collapsed sidebar with [data-collapsed].
+ */
+@utility transition-sidebar {
+  transition-property: width;
+  transition-duration: var(--duration-slow);
+  transition-timing-function: var(--ease-out);
+  @media (prefers-reduced-motion: reduce) {
+    transition-duration: 0ms;
+  }
+}
+
+/* A label beside an icon: fades and gives back the gap it kept from the icon. */
+@utility transition-sidebar-label {
+  padding-inline-start: --spacing(2.5);
+  transition-property: opacity, padding-inline-start;
+  transition-duration: var(--duration-slow);
+  transition-timing-function: var(--ease-out);
+  [data-collapsed] & {
+    opacity: 0;
+    padding-inline-start: 0;
+    /* Out one step quicker than in, while the gap closes with the width. */
+    transition-duration: var(--duration-slow-exit), var(--duration-slow);
+  }
+}
+
+/* A label on its own line (a group's): fades, keeps its height so the icons below stay put. */
+@utility transition-sidebar-fade {
+  transition-property: opacity;
+  transition-duration: var(--duration-slow);
+  transition-timing-function: var(--ease-out);
+  [data-collapsed] & {
+    opacity: 0;
+    transition-duration: var(--duration-slow-exit);
+  }
+}
+
+/* What stands in for a label once collapsed (a count's dot): the reverse fade. */
+@utility transition-sidebar-standin {
+  opacity: 0;
+  transition-property: opacity;
+  transition-duration: var(--duration-slow-exit);
+  transition-timing-function: var(--ease-out);
+  [data-collapsed] & {
+    opacity: 1;
+    transition-duration: var(--duration-slow);
+  }
+}
+
+/*
+ * A sheet rises from the bottom edge, rests at its snap points and follows the finger; Base UI sets
+ * the snap offset and swipe movement. The padding keeps its content scrollable down to what shows.
+ */
+@utility transition-sheet {
+  transform: translateY(
+    calc(var(--drawer-snap-point-offset, 0px) + var(--drawer-swipe-movement-y, 0px))
+  );
+  padding-bottom: max(
+    0px,
+    calc(var(--drawer-snap-point-offset, 0px) + var(--drawer-swipe-movement-y, 0px))
+  );
+  transition-property: transform;
+  transition-duration: var(--duration-slow);
+  transition-timing-function: var(--ease-out);
+  &[data-starting-style],
+  &[data-ending-style] {
+    transform: translateY(100%);
+    padding-bottom: 0;
+  }
+  /* A fast flick leaves quicker than a slow release. */
+  &[data-ending-style] {
+    transition-duration: calc(var(--drawer-swipe-strength, 1) * var(--duration-slow-exit));
+  }
+  &[data-swiping] {
+    transition-duration: 0ms;
+  }
+}
+
+/*
+ * Toasts stack: the newest in front, older ones peek out above it, smaller, at the front toast's
+ * height; hovering or focusing the stack fans them out. They rise in with a fade, a small blur and
+ * scale, and leave softer than they came. Base UI sets the --toast-* variables (index, measured
+ * heights, offsets, swipe movement).
+ */
+@utility transition-toast {
+  --gap: 0.5rem;
+  --peek: 0.5rem;
+  --scale: calc(max(0, 1 - (var(--toast-index) * 0.05)));
+  --shrink: calc(1 - var(--scale));
+  --height: var(--toast-frontmost-height, var(--toast-height));
+  --offset-y: calc(
+    var(--toast-offset-y) * -1 + var(--toast-index) * var(--gap) * -1 +
+      var(--toast-swipe-movement-y)
+  );
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: calc(1000 - var(--toast-index));
+  height: var(--height);
+  transform-origin: bottom center;
+  transform: translateX(var(--toast-swipe-movement-x))
+    translateY(
+      calc(
+        var(--toast-swipe-movement-y) - var(--toast-index) * var(--peek) - var(--shrink) *
+          var(--height)
+      )
+    )
+    scale(var(--scale));
+  transition-property: transform, opacity, filter, height;
+  transition-duration: var(--duration-moderate);
+  transition-timing-function: var(--ease-out);
+  /* Keeps the stack expanded while the pointer crosses the gap between two toasts. */
+  &::after {
+    content: "";
+    position: absolute;
+    top: 100%;
+    inset-inline: 0;
+    height: calc(var(--gap) + 1px);
+  }
+  &[data-expanded] {
+    height: var(--toast-height);
+    transform: translateX(var(--toast-swipe-movement-x)) translateY(var(--offset-y));
+  }
+  &[data-starting-style] {
+    opacity: 0;
+    filter: blur(4px);
+    transform: translateY(1rem) scale(0.97);
+  }
+  &[data-ending-style],
+  &[data-limited] {
+    opacity: 0;
+    filter: blur(4px);
+    transition-duration: var(--duration-moderate-exit);
+  }
+  &[data-swiping] {
+    transition-duration: 0ms;
+  }
+}
+
+/* The content of a toast hidden behind the front one fades, so only one message reads at a time. */
+@utility transition-toast-content {
+  transition: opacity var(--duration-moderate) var(--ease-out);
+  &[data-behind] {
+    opacity: 0;
+  }
+  &[data-expanded] {
+    opacity: 1;
+  }
+}
+
+/* Reduced motion: movement and scale go, fades stay. */
+@media (prefers-reduced-motion: reduce) {
+  :is(
+    .transition-popup,
+    .transition-tooltip,
+    .transition-dialog,
+    .transition-panel,
+    .transition-nav-content
+  ):is([data-starting-style], [data-ending-style]) {
+    translate: none;
+    scale: none;
+  }
+  .transition-toast:is([data-starting-style], [data-ending-style], [data-limited]) {
+    transform: none;
+  }
+  /* Panels snap open; only their fade stays. */
+  .transition-collapse {
+    transition-property: opacity;
+  }
+}
+
+/* Popups size themselves from their anchor and the room left on screen (set by Base UI). */
+/* A sheet stops 16px under the top edge, so the page behind still shows it is on top. */
+@utility max-h-sheet {
+  max-height: calc(100dvh - --spacing(4));
+}
+
+@utility min-w-anchor {
+  min-width: var(--anchor-width);
+}
+@utility max-h-available {
+  max-height: var(--available-height);
+}
+
+/*
+ * Accordion and collapsible panels open from 0fr to 1fr rows, so the content below slides instead
+ * of jumping and no height is animated. The panel's one child clips while the row grows.
+ */
+@utility transition-collapse {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition-property: grid-template-rows, opacity;
+  transition-duration: var(--duration-moderate);
+  transition-timing-function: var(--ease-out);
+  /* A closed panel stays hidden: display: grid would otherwise override the hidden attribute. */
+  &[hidden]:not([hidden="until-found"]) {
+    display: none;
+  }
+  /* clip, not hidden: focus inside a closing panel must not scroll it. */
+  & > * {
+    min-height: 0;
+    overflow: clip;
+  }
+  &[data-starting-style],
+  &[data-ending-style] {
+    grid-template-rows: 0fr;
+    opacity: 0;
+  }
+  &[data-ending-style] {
+    transition-duration: var(--duration-moderate-exit);
+  }
+}
+
+/* Navigation menu: the popup takes the size of the open content and resizes between sections. */
+@utility size-popup {
+  width: var(--popup-width);
+  height: var(--popup-height);
+}
+@utility transition-resize {
+  transition-property: opacity, scale, filter, width, height;
+}
+
+/* Navigation menu content slides 8px from the side of the section it came from. */
+@utility transition-nav-content {
+  transition-property: opacity, translate;
+  transition-duration: var(--duration-moderate);
+  transition-timing-function: var(--ease-out);
+  &[data-starting-style],
+  &[data-ending-style] {
+    opacity: 0;
+  }
+  &[data-starting-style][data-activation-direction="right"],
+  &[data-ending-style][data-activation-direction="left"] {
+    translate: 0.5rem 0;
+  }
+  &[data-starting-style][data-activation-direction="left"],
+  &[data-ending-style][data-activation-direction="right"] {
+    translate: -0.5rem 0;
+  }
+}
+
+/*
+ * Every control answers a press within 100ms: it scales to 0.97, quick to go and to come back.
+ * Only scale transitions here, so hover stays instant.
+ */
+@utility pressable {
+  transition-property: scale;
+  transition-duration: var(--duration-fast);
+  transition-timing-function: var(--ease-out);
+  @media (prefers-reduced-motion: no-preference) {
+    &:active:not([data-disabled]) {
+      scale: 0.97;
+    }
+  }
+}
+
+/*
+ * The hit area: the control's own box with a fine pointer, grown to 44px on touch screens by an
+ * ::after that keeps the look unchanged. Groups of controls leave a gap so neighbours never overlap.
+ */
+@utility hit-area {
+  position: relative;
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+  @media (pointer: coarse) {
+    &::after {
+      inset-block: min(0px, calc((100% - var(--spacing-hit)) / 2));
+      inset-inline: min(0px, calc((100% - var(--spacing-hit)) / 2));
+    }
+  }
+}
+
+/*
+ * Split and stagger: an entrance that is the point of the screen (a hero, an empty-state headline,
+ * the first step of onboarding) enters in a few groups, each a little later, instead of one block.
+ * It runs once, so keyframes. Reduced motion keeps only the fade.
+ */
+@keyframes enter {
+  from {
+    opacity: 0;
+    translate: 0 var(--enter-distance);
+    filter: blur(var(--enter-blur));
+  }
+}
+@keyframes enter-fade {
+  from {
+    opacity: 0;
+  }
+}
+@utility animate-enter {
+  animation: enter var(--duration-enter) var(--ease-enter) both;
+  @media (prefers-reduced-motion: reduce) {
+    animation-name: enter-fade;
+  }
+}
+
+/* Error state shake: once, when a field turns invalid; with reduced motion the error text alone says it. */
+@keyframes shake {
+  20% {
+    translate: calc(var(--shake-distance) * -1) 0;
+  }
+  40% {
+    translate: var(--shake-distance) 0;
+  }
+  60% {
+    translate: calc(var(--shake-distance) * -0.5) 0;
+  }
+  80% {
+    translate: calc(var(--shake-distance) * 0.5) 0;
+  }
+}
+
+@utility animate-shake {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: shake var(--duration-slow) var(--ease-out);
+  }
+}
+
+/* Floating at the bottom of a phone (the Menu pill, its panel), clear of the home indicator. */
+@utility bottom-floating {
+  bottom: calc(env(safe-area-inset-bottom) + --spacing(4));
+}
+
+/* The phone menu's list scrolls past this, so the panel never covers the whole screen. */
+@utility max-h-menu {
+  max-height: 60dvh;
+}
+
+/* Room under a phone's page for the Menu pill, so it never covers the last line. */
+@utility pb-floating {
+  padding-bottom: calc(env(safe-area-inset-bottom) + --spacing(20));
+}
+
+/* Skeleton pulse: on each placeholder, never on the layer around them, whose opacity and blur the
+   reveal cross-fade owns. */
+@keyframes skeleton-pulse {
+  50% {
+    opacity: var(--pulse-min);
+  }
+}
+@utility animate-skeleton-pulse {
+  animation: skeleton-pulse var(--duration-pulse) ease-in-out infinite;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+/* A list entering item by item once its surface has opened; each item sets its own animation-delay
+   as a multiple of --stagger-item. */
+@keyframes stagger-item {
+  from {
+    opacity: 0;
+    translate: 0 var(--enter-distance);
+    filter: blur(var(--stagger-item-blur));
+  }
+}
+@utility animate-stagger-item {
+  animation: stagger-item var(--duration-stagger-item) var(--ease-out) both;
+  @media (prefers-reduced-motion: reduce) {
+    animation-name: enter-fade;
+  }
+}
+
+@keyframes stagger-item-exit {
+  to {
+    opacity: 0;
+    translate: 0 var(--stagger-item-exit-distance);
+    filter: blur(var(--stagger-item-blur));
+  }
+}
+/* The same list leaving in reverse as its surface closes; each item sets its animation-delay. */
+@utility animate-stagger-item-exit {
+  animation: stagger-item-exit var(--duration-fast-exit) var(--ease-out) both;
+  @media (prefers-reduced-motion: reduce) {
+    translate: none;
+    filter: none;
+  }
+}
