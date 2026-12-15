@@ -1,6 +1,8 @@
 import { useSyncExternalStore } from "react";
 import type { z } from "zod";
 
+import { safeStorage } from "./safe-storage";
+
 // Same-tab writes: the storage event only reaches the other tabs.
 const listenersByKey = new Map<string, Set<() => void>>();
 
@@ -41,7 +43,7 @@ function parse<Schema extends z.ZodType>(raw: string | null, schema: Schema) {
 }
 
 /**
- * A value kept in localStorage across reloads, checked with its Zod schema on every read: a missing,
+ * A value kept in localStorage across reloads (guarded: denied storage reads as absent), checked with its Zod schema on every read: a missing,
  * stale or edited entry gives the fallback instead of a crash. Every component and tab using the
  * key sees the same value.
  */
@@ -52,7 +54,7 @@ export function useLocalStorage<Schema extends z.ZodType>(
 ) {
   const raw = useSyncExternalStore(
     (onChange) => subscribe(key, onChange),
-    () => localStorage.getItem(key),
+    () => safeStorage.read(key),
     () => null,
   );
 
@@ -60,12 +62,12 @@ export function useLocalStorage<Schema extends z.ZodType>(
   const value = parse(raw, schema) ?? fallback;
 
   const setValue = (next: z.output<Schema>) => {
-    localStorage.setItem(key, JSON.stringify(next));
+    safeStorage.write(key, JSON.stringify(next));
     notify(key);
   };
 
   const remove = () => {
-    localStorage.removeItem(key);
+    safeStorage.write(key, null);
     notify(key);
   };
 

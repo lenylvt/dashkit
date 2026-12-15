@@ -1,10 +1,10 @@
 import { useFormatForAria, useHotkey } from "@tanstack/react-hotkeys";
 import type { AppHotkey } from "@tanstack/react-hotkeys";
-import { useState } from "react";
 import type { ReactNode } from "react";
 
 import { cn } from "../foundations/cn";
 import { SidebarCollapseIcon, SidebarExpandIcon } from "../foundations/icons";
+import { createStoredPreference } from "../foundations/stored-preference";
 import { IconButton } from "../primitives/icon-button";
 import { IconSwap } from "../primitives/icon-swap";
 import { Tooltip } from "../primitives/tooltip";
@@ -12,7 +12,13 @@ import { MobileMenu } from "./mobile-menu";
 import { SidebarContext } from "./sidebar";
 
 // The choice outlives a reload: people set it once.
-const COLLAPSED_KEY = "app-shell.sidebar-collapsed";
+const sidebarState = createStoredPreference({
+  key: "sidebar",
+  values: ["expanded", "collapsed"],
+  fallback: "expanded",
+});
+// A named hook: the React Compiler would read `sidebarState.use()` as React's own use().
+const useSidebarState = sidebarState.use;
 
 type AppShellProps = {
   /** A Sidebar.Root with the app's navigation. */
@@ -29,17 +35,11 @@ type AppShellProps = {
  * toggle floats at the page's top start corner, in a column the page leaves free.
  */
 export function AppShell({ sidebar, collapseHotkey, children }: AppShellProps) {
-  const [isCollapsed, setIsCollapsed] = useState(
-    () => localStorage.getItem(COLLAPSED_KEY) === "true",
-  );
+  const isCollapsed = useSidebarState() === "collapsed";
 
   const formatForAria = useFormatForAria();
 
-  const toggleCollapsed = () => {
-    localStorage.setItem(COLLAPSED_KEY, String(!isCollapsed));
-
-    setIsCollapsed(!isCollapsed);
-  };
+  const toggleCollapsed = () => sidebarState.set(isCollapsed ? "expanded" : "collapsed");
 
   useHotkey(collapseHotkey ?? null, toggleCollapsed);
 

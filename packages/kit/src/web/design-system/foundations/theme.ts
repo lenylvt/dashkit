@@ -1,17 +1,18 @@
 import { useSyncExternalStore } from "react";
 
+import { createStoredPreference } from "./stored-preference";
+
 const DARK_QUERY = "(prefers-color-scheme: dark)";
-// The choice outlives a reload and reaches the other open tabs through the storage event.
-const PREFERENCE_KEY = "theme";
 
 /** What the person picked: follow the system, or always light or dark. */
 export const THEME_PREFERENCES = ["system", "light", "dark"] as const;
 export type ThemePreference = (typeof THEME_PREFERENCES)[number];
 
-function readPreference(): ThemePreference {
-  const stored = localStorage.getItem(PREFERENCE_KEY);
-  return THEME_PREFERENCES.find((preference) => preference === stored) ?? "system";
-}
+const preference = createStoredPreference<ThemePreference>({
+  key: "theme",
+  values: THEME_PREFERENCES,
+  fallback: "system",
+});
 
 function systemTheme() {
   return window.matchMedia(DARK_QUERY).matches ? "dark" : "light";
@@ -21,21 +22,18 @@ function systemTheme() {
 export type Theme = ReturnType<typeof systemTheme>;
 
 function currentTheme(): Theme {
-  const preference = readPreference();
-  return preference === "system" ? systemTheme() : preference;
+  const picked = preference.read();
+  return picked === "system" ? systemTheme() : picked;
 }
 
-const listeners = new Set<() => void>();
-
+/** The saved choice or the system's own, whichever changes. */
 function subscribe(onChange: () => void) {
   const media = window.matchMedia(DARK_QUERY);
   media.addEventListener("change", onChange);
-  window.addEventListener("storage", onChange);
-  listeners.add(onChange);
+  const unsubscribe = preference.subscribe(onChange);
   return () => {
     media.removeEventListener("change", onChange);
-    window.removeEventListener("storage", onChange);
-    listeners.delete(onChange);
+    unsubscribe();
   };
 }
 
@@ -59,12 +57,7 @@ export function applySystemTheme() {
 }
 
 /** Saves the person's choice and applies it at once, in this tab and the others. */
-export function setThemePreference(preference: ThemePreference) {
-  localStorage.setItem(PREFERENCE_KEY, preference);
-  for (const listener of listeners) {
-    listener();
-  }
-}
+export const setThemePreference = preference.set;
 
 /** The current theme, for code that needs it in JS. */
 export function useTheme() {
@@ -72,6 +65,4 @@ export function useTheme() {
 }
 
 /** The person's choice, for a theme setting. */
-export function useThemePreference() {
-  return useSyncExternalStore<ThemePreference>(subscribe, readPreference, () => "system");
-}
+export const useThemePreference = preference.use;
