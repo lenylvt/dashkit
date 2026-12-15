@@ -3,7 +3,9 @@ import { createFileRoute, notFound } from "@tanstack/react-router";
 import { dashkit } from "@/web/app/dashkit";
 import { pageTitle } from "@/web/dashkit/navigation/page-title";
 import { ApiError } from "@/web/dashkit/resources/api-error";
-import { ProjectPage, projectQuery } from "@/web/features/projects";
+// The query from its own file: the feature's index would pull every projects file into the entry.
+import { ProjectPage } from "@/web/features/projects";
+import { projectQuery } from "@/web/features/projects/project-queries";
 
 export const Route = createFileRoute("/_app/projects/$projectId")({
   staticData: { title: "Project" },

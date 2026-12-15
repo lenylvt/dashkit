@@ -1,11 +1,13 @@
 import { createFileRoute, stripSearchParams } from "@tanstack/react-router";
 
+// Only the search schema and query come in here: route options sit in the entry chunk, and the
+// feature's index would drag every projects file into it. The page itself loads with the route.
+import { ProjectsPage } from "@/web/features/projects";
+import { projectsQuery } from "@/web/features/projects/project-queries";
 import {
   PROJECTS_SEARCH_DEFAULTS,
-  ProjectsPage,
-  projectsQuery,
   projectsSearchSchema,
-} from "@/web/features/projects";
+} from "@/web/features/projects/projects-search";
 
 export const Route = createFileRoute("/_app/projects/")({
   validateSearch: projectsSearchSchema,

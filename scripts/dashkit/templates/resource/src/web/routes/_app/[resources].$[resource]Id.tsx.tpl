@@ -3,7 +3,9 @@ import { createFileRoute, notFound } from "@tanstack/react-router";
 import { dashkit } from "@/web/app/dashkit";
 import { pageTitle } from "@/web/dashkit/navigation/page-title";
 import { ApiError } from "@/web/dashkit/resources/api-error";
-import { «Resource»Page, «resource»Query } from "@/web/features/«resources»";
+// The query from its own file: the feature's index would pull every «resources» file into the entry.
+import { «Resource»Page } from "@/web/features/«resources»";
+import { «resource»Query } from "@/web/features/«resources»/«resource»-queries";
 
 export const Route = createFileRoute("/_app/«resources»/$«resource»Id")({
   staticData: { title: "«Resource»" },
