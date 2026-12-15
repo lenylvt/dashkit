@@ -78,6 +78,21 @@ describe("the registry built from the kit", () => {
     expect(undescribed.map(({ name }) => name)).toEqual([]);
   });
 
+  test("points every INDEX.md entry at a file the registry has, never a folder", () => {
+    const files = new Set(
+      registry.items.flatMap(({ files: itemFiles }) => itemFiles.map(({ path }) => path)),
+    );
+    const unresolved = [
+      ...registry.designSystemIndex.matchAll(/`@\/(web\/design-system\/[^`]+)`/g),
+    ].flatMap(([, module = ""]) =>
+      ["", ".ts", ".tsx", ".css"].some((extension) => files.has(`src/${module}${extension}`))
+        ? []
+        : [module],
+    );
+
+    expect(unresolved).toEqual([]);
+  });
+
   test("turns the projects resource into a template with placeholders", () => {
     const paths = item("resource").files.map(({ path }) => path);
 

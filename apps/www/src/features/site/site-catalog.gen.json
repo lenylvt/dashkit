@@ -366,7 +366,7 @@
       "name": "combobox",
       "kind": "component",
       "title": "Combobox",
-      "description": "Picks one value from a long list by typing to filter it. Use Select for a short list, Autocomplete for free text.",
+      "description": "Picks one value from a long list by typing to filter it; `filtering=\"server\"` + `inputValue` for results fetched per query. Use Select for a short list, Autocomplete for free text.",
       "needs": [
         "combobox-popup",
         "field"
@@ -513,7 +513,7 @@
       "name": "dialog",
       "kind": "component",
       "title": "Dialog",
-      "description": "`Dialog.Root` > `Dialog.Trigger` + `Dialog.Popup` > `Dialog.Title`, `Dialog.Description`, `Dialog.Footer` with `Dialog.Close`; a focused task over the page. Use Drawer to keep the page in view, AlertDialog only to confirm what cannot be undone.",
+      "description": "`Dialog.Root` > `Dialog.Trigger` + `Dialog.Popup` > `Dialog.Title`, `Dialog.Description`, `Dialog.Footer` with `Dialog.Close`; a focused task over the page; clear of notches, scrolls inside when taller than the screen, `initialFocus` on Popup picks the field focused first. Use Drawer to keep the page in view, AlertDialog only to confirm what cannot be undone.",
       "needs": [],
       "packages": [
         "@base-ui/react",
@@ -803,10 +803,11 @@
       "name": "number-field",
       "kind": "component",
       "title": "NumberField",
-      "description": "An exact number, typed or stepped with − and +, formatted in the locale. Use Slider for an approximate value in a range.",
+      "description": "An exact number, typed or stepped with − and +, formatted in the locale; `onValueCommitted` saves once it settles, `disabledReason` turns it off and says why. Use Slider for an approximate value in a range.",
       "needs": [],
       "packages": [
-        "@base-ui/react"
+        "@base-ui/react",
+        "react"
       ],
       "bindings": [],
       "secrets": [],
@@ -817,7 +818,7 @@
       "name": "otp-field",
       "kind": "component",
       "title": "OtpField",
-      "description": "A one-time code, one box per character, paste fills all.",
+      "description": "A one-time code, one box per character, paste fills all; `onComplete` verifies, `disabledReason` (\"Checking the code…\") locks the boxes and says why.",
       "needs": [],
       "packages": [
         "@base-ui/react",

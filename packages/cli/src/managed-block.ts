@@ -1,3 +1,13 @@
+const markerPattern = (block: string, edge: "start" | "end") =>
+  new RegExp(`^([ \\t]*)(?://|#|<!--) dashkit:${block}:${edge}.*$`, "m");
+
+/** Whether a file still has a block's start and end markers, in that order. */
+export function hasManagedBlock(source: string, block: string) {
+  const start = markerPattern(block, "start").exec(source);
+  const end = markerPattern(block, "end").exec(source);
+  return start !== null && end !== null && end.index > start.index;
+}
+
 /**
  * Replaces the lines between a block's start and end markers, keeping the markers and their
  * indentation. The CLI owns only these blocks in files it shares with you.

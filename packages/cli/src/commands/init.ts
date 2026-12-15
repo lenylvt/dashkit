@@ -168,7 +168,11 @@ export async function initProject(input: InitInput) {
     runInProject(projectDir, "vp", ["check", "--fix"]);
   }
   reportNotes(items);
-  report(`\nNext: cd ${answers.directory} && vp dev`);
+  report(
+    input.shouldInstall
+      ? `\nNext: cd ${answers.directory} && vp dev`
+      : `\nFiles only (--no-install): packages, the Env type, migrations, build and checks were skipped.\nNext: cd ${answers.directory} && vp install && vp build && vp dev`,
+  );
   if (input.isInteractive) {
     outro("Ready.");
   }

@@ -20,7 +20,7 @@ const USAGE = `dashkit: a Cloudflare dashboard on Vite+, Hono and React, then wh
       --title "Acme admin"         the product's name (default: from the folder)
       --owner-email you@x.com      the first account, the admin (with auth)
       --yes                        ask nothing; take the flags and the defaults
-  dashkit add <name…>              add components or add-ons with what they need
+  dashkit add [name…]              add components or add-ons with what they need (none: pick)
       --overwrite                  replace files you changed since dashkit wrote them
   dashkit add resource <name>      a table, an API with tests and its pages (--plural <word>)
   dashkit list [--json]            everything a project can add
@@ -87,12 +87,10 @@ async function main() {
       shouldInstall: values.install,
     });
   } else if (command === "add") {
-    if (rest.length === 0) {
-      throw new Error("Name what to add: dashkit add data-table (dashkit list shows every name).");
-    }
     await addItems({
       projectDir,
       names: rest,
+      isInteractive: !values.yes && process.stdin.isTTY,
       registrySource: values.registry,
       shouldOverwrite: values.overwrite,
       shouldInstall: values.install,

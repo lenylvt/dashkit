@@ -1,11 +1,12 @@
 import { randomBytes } from "node:crypto";
 import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
+import { isDeepStrictEqual } from "node:util";
 import { z } from "zod";
 
 import type { Registry, RegistryItem } from "../registry/schema";
 import { mergeProjectLines, projectDesignSystemIndex } from "./design-system-index";
-import { replaceManagedBlock } from "./managed-block";
+import { hasManagedBlock, replaceManagedBlock } from "./managed-block";
 import { fillPlaceholders } from "./placeholders";
 import type { Placeholders } from "./placeholders";
 import { hashContent } from "./project-state";
@@ -26,20 +27,24 @@ type InstallInput = {
   localEnv?: Record<string, string>;
 };
 
+/** Every file an install changes, with its new content: nothing touches the disk until it is whole. */
+type Plan = Map<string, string>;
+
 function writeProjectFile(projectDir: string, path: string, content: string) {
   const target = join(projectDir, path);
   mkdirSync(dirname(target), { recursive: true });
   writeFileSync(target, content);
-  // Git hooks and Claude Code hooks are scripts.
+  // Git hooks, Claude Code hooks and shell scripts are run.
   if (content.startsWith("#!")) {
     chmodSync(target, 0o755);
   }
 }
 
 /**
- * Writes the items' files, then the files the CLI shares with you (package.json, the marked blocks,
- * INDEX.md), and returns the new state. A file you changed since dashkit wrote it stops everything
- * before anything is written, unless `shouldOverwrite`.
+ * Plans the items' files and the files the CLI shares with you (package.json, the marked blocks,
+ * .dev.vars, INDEX.md), checks all of it, then writes. A file you changed since dashkit wrote it,
+ * or a shared file missing a marker it needs, stops everything before anything is written, so a
+ * failed add leaves the project as it was.
  */
 export function installItems({
   projectDir,
@@ -51,28 +56,23 @@ export function installItems({
   localEnv = {},
 }: InstallInput) {
   // A later item wins a path: an add-on that replaces a core file comes after the core.
-  const writes = new Map<string, string>();
+  const itemFiles = new Map<string, string>();
   // A generator's files are templates the CLI renders under another name (add resource).
   for (const item of items.filter(({ kind }) => kind !== "generator")) {
     for (const file of item.files) {
-      writes.set(file.path, fillPlaceholders(file.content, placeholders));
+      itemFiles.set(file.path, fillPlaceholders(file.content, placeholders));
     }
   }
 
+  const plan: Plan = new Map();
   const conflicts: Array<string> = [];
-  const toWrite: Array<[string, string]> = [];
-  for (const [path, content] of writes) {
-    const target = join(projectDir, path);
-    if (!existsSync(target)) {
-      toWrite.push([path, content]);
-      continue;
-    }
-    const current = readFileSync(target, "utf8");
+  for (const [path, content] of itemFiles) {
+    const current = readIfExists(projectDir, path);
     if (current === content) {
       continue;
     }
-    if (shouldOverwrite || state.files[path] === hashContent(current)) {
-      toWrite.push([path, content]);
+    if (current === undefined || shouldOverwrite || state.files[path] === hashContent(current)) {
+      plan.set(path, content);
     } else {
       conflicts.push(path);
     }
@@ -82,20 +82,27 @@ export function installItems({
       `These files changed since dashkit wrote them, so nothing was installed:\n  ${conflicts.join("\n  ")}\nCommit or move your changes, then run again with --overwrite.`,
     );
   }
+  const written = [...plan.keys()];
 
-  for (const [path, content] of toWrite) {
-    writeProjectFile(projectDir, path, content);
-  }
   const nextState: ProjectState = {
     ...state,
     items: [...new Set([...state.items, ...items.map(({ name }) => name)])],
     files: {
       ...state.files,
-      ...Object.fromEntries([...writes].map(([path, content]) => [path, hashContent(content)])),
+      ...Object.fromEntries([...itemFiles].map(([path, content]) => [path, hashContent(content)])),
     },
   };
-  writeSharedFiles(projectDir, registry, nextState, placeholders, localEnv);
-  return { state: nextState, written: toWrite.map(([path]) => path) };
+  planSharedFiles({ projectDir, registry, state: nextState, placeholders, localEnv, plan });
+
+  for (const [path, content] of plan) {
+    writeProjectFile(projectDir, path, content);
+  }
+  return { state: nextState, written, changesPackages: plan.has("package.json") };
+}
+
+function readIfExists(projectDir: string, path: string) {
+  const target = join(projectDir, path);
+  return existsSync(target) ? readFileSync(target, "utf8") : undefined;
 }
 
 const packageJsonSchema = z.looseObject({
@@ -108,13 +115,6 @@ const sortKeys = (record: Record<string, string>) =>
   Object.fromEntries(
     Object.entries(record).toSorted(([first], [second]) => first.localeCompare(second)),
   );
-
-function updateFile(projectDir: string, path: string, change: (source: string) => string) {
-  const target = join(projectDir, path);
-  if (existsSync(target)) {
-    writeFileSync(target, change(readFileSync(target, "utf8")));
-  }
-}
 
 /** A comment of several lines, then the entry. */
 const commented = (comment: string, prefix: string, entry: string) => [
@@ -129,17 +129,46 @@ function localValue(name: string, localEnv: Record<string, string>) {
   return localEnv[name] ?? (name.endsWith("_SECRET") ? randomBytes(32).toString("base64") : "");
 }
 
-/** Everything the installed items say about files they share: rewritten whole each time, so it stays true. */
-function writeSharedFiles(
-  projectDir: string,
-  registry: Registry,
-  state: ProjectState,
-  placeholders: Placeholders,
-  localEnv: Record<string, string>,
-) {
-  const installed = state.items.map((name) => findItem(registry, name));
+// A block with nothing to say leaves a file without its markers alone: a component never needs
+// the env or bindings markers of an app that removed them.
+const block = (source: string, name: string, lines: ReadonlyArray<string>) =>
+  lines.length === 0 && !hasManagedBlock(source, name)
+    ? source
+    : replaceManagedBlock(source, name, lines);
 
-  updateFile(projectDir, "package.json", (source) => {
+type SharedInput = {
+  projectDir: string;
+  registry: Registry;
+  state: ProjectState;
+  placeholders: Placeholders;
+  localEnv: Record<string, string>;
+  plan: Plan;
+};
+
+/** Everything the installed items say about files they share: rewritten whole each time, so it stays true. */
+function planSharedFiles({
+  projectDir,
+  registry,
+  state,
+  placeholders,
+  localEnv,
+  plan,
+}: SharedInput) {
+  const installed = state.items.map((name) => findItem(registry, name));
+  // The latest content of a file: planned earlier in this install, or on disk.
+  const current = (path: string) => plan.get(path) ?? readIfExists(projectDir, path);
+  const update = (path: string, change: (source: string) => string) => {
+    const source = current(path);
+    if (source === undefined) {
+      return;
+    }
+    const next = change(source);
+    if (next !== source) {
+      plan.set(path, next);
+    }
+  };
+
+  update("package.json", (source) => {
     const manifest = packageJsonSchema.parse(JSON.parse(source));
     // What the project already says wins: a version you bumped or a script you rewrote stays.
     const merged = (key: "dependencies" | "devDependencies" | "scripts") =>
@@ -149,36 +178,37 @@ function writeSharedFiles(
           ...Object.entries(manifest[key] ?? {}),
         ]),
       );
-    return `${JSON.stringify(
-      {
-        ...manifest,
-        scripts: merged("scripts"),
-        dependencies: merged("dependencies"),
-        devDependencies: merged("devDependencies"),
-      },
-      null,
-      2,
-    )}\n`;
+    const next = {
+      scripts: merged("scripts"),
+      dependencies: merged("dependencies"),
+      devDependencies: merged("devDependencies"),
+    };
+    // Same entries in another order is no change: the file and its key order stay as you keep them.
+    const MANAGED_KEYS = ["scripts", "dependencies", "devDependencies"] as const;
+    const isSame = MANAGED_KEYS.every((key) =>
+      isDeepStrictEqual(sortKeys(manifest[key] ?? {}), next[key]),
+    );
+    return isSame ? source : `${JSON.stringify({ ...manifest, ...next }, null, 2)}\n`;
   });
 
   const configBlock = (
     source: string,
-    block: "bindings" | "triggers" | "exports",
+    name: "bindings" | "triggers" | "exports",
     entries: ReadonlyArray<{ name: string; comment: string; code: string }>,
   ) =>
-    replaceManagedBlock(
+    block(
       source,
-      block,
-      entries.flatMap(({ name, comment, code }) => {
+      name,
+      entries.flatMap(({ name: entry, comment, code }) => {
         const filled = fillPlaceholders(code, placeholders);
         return commented(
           comment,
           "// ",
-          block === "triggers" ? `${filled},` : `${name}: ${filled},`,
+          name === "triggers" ? `${filled},` : `${entry}: ${filled},`,
         );
       }),
     );
-  updateFile(projectDir, "cloudflare.config.ts", (source) =>
+  update("cloudflare.config.ts", (source) =>
     configBlock(
       configBlock(
         configBlock(
@@ -195,24 +225,23 @@ function writeSharedFiles(
   );
 
   const env = installed.flatMap((item) => item.env);
-  updateFile(projectDir, ".dev.vars.example", (source) =>
-    replaceManagedBlock(
+  update(".dev.vars.example", (source) =>
+    block(
       source,
       "env",
       env.flatMap(({ name, comment }) => commented(comment, "# ", `${name}=`)),
     ),
   );
   // Local secrets: created once, never committed; a value already set stays.
-  const devVarsPath = join(projectDir, ".dev.vars");
-  const devVars = existsSync(devVarsPath) ? readFileSync(devVarsPath, "utf8") : "";
+  const devVars = current(".dev.vars") ?? "";
   const missing = env.filter(({ name }) => !new RegExp(`^${name}=`, "m").test(devVars));
   if (missing.length > 0) {
     const lines = missing.map(
       ({ name, localValue: preset }) =>
         `${name}=${preset === "" ? localValue(name, localEnv) : preset}`,
     );
-    writeFileSync(
-      devVarsPath,
+    plan.set(
+      ".dev.vars",
       `${devVars}${devVars === "" || devVars.endsWith("\n") ? "" : "\n"}${lines.join("\n")}\n`,
     );
   }
@@ -221,8 +250,8 @@ function writeSharedFiles(
     ({ kind, isHidden }) => !isHidden && (kind === "component" || kind === "hook"),
   );
   const capabilities = installed.filter(({ kind }) => kind === "addon" || kind === "system");
-  updateFile(projectDir, "CLAUDE.md", (source) =>
-    replaceManagedBlock(source, "installed", [
+  update("CLAUDE.md", (source) =>
+    block(source, "installed", [
       ...capabilities.map(
         ({ name, title, notes, description }) =>
           `- ${title} (\`${name}\`): ${notes === "" ? description : notes.replace(/^[a-z-]+: /, "")}`,
@@ -231,13 +260,16 @@ function writeSharedFiles(
     ]),
   );
 
-  const projectFiles = new Set(Object.keys(state.files));
-  const generated = projectDesignSystemIndex(registry.designSystemIndex, projectFiles);
-  const indexPath = join(projectDir, INDEX_PATH);
-  const existing = existsSync(indexPath) ? readFileSync(indexPath, "utf8") : generated;
-  writeProjectFile(
-    projectDir,
-    INDEX_PATH,
-    mergeProjectLines(generated, existing, registry.designSystemIndex),
+  const generated = projectDesignSystemIndex(
+    registry.designSystemIndex,
+    new Set(Object.keys(state.files)),
   );
+  const index = mergeProjectLines(
+    generated,
+    current(INDEX_PATH) ?? generated,
+    registry.designSystemIndex,
+  );
+  if (index !== current(INDEX_PATH)) {
+    plan.set(INDEX_PATH, index);
+  }
 }
