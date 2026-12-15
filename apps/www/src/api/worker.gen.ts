@@ -5,6 +5,7 @@ import { part as jobs } from "./worker/jobs";
 import { part as scheduled } from "./worker/scheduled";
 
 export * from "./classes/realtime-room";
+export * from "./classes/welcome-workflow";
 
 export default {
   fetch: app.fetch,

@@ -155,6 +155,19 @@ export const ADDONS: Record<string, AddonManifest> = {
     notes:
       'realtime: after a write, await publish(workerExports(c.executionCtx).RealtimeRoom, room, { type: "invalidate", queryKey }); a page calls useRealtime(room) from src/web/features/realtime. Rooms are open to every signed-in person.',
   },
+  workflows: {
+    title: "Workflows",
+    description:
+      "Cloudflare Workflows for processes that span minutes to weeks: steps that each run once and retry on their own, sleeps that cost nothing. Ships a welcome series (an email now, tips a day later) and an admin status endpoint.",
+    files: [
+      "src/api/classes/welcome-workflow.ts",
+      "src/api/lib/workflows.ts",
+      "src/api/features/workflows/**",
+    ],
+    exports: ["WelcomeWorkflow"],
+    notes:
+      'workflows: a workflow is a class in src/api/classes/<name>-workflow.ts declared under exports in cloudflare.config.ts ({ type: "workflow", name }); reach it with workerExports(c.executionCtx).<Class>. Start the welcome series with startWelcome() after an account is created.',
+  },
   cron: {
     title: "Scheduled tasks",
     description:

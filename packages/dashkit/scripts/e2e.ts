@@ -59,7 +59,7 @@ for (const scenario of scenarios) {
 
 process.stdout.write(
   failures.length === 0
-    ? `\nAll ${scenarios.length} projects pass check, test and build.\n`
+    ? `\n${scenarios.length === 1 ? "The project passes" : `All ${scenarios.length} projects pass`} check, test and build.\n`
     : `\nFailed: ${failures.join(", ")}. The projects are kept in ${root}.\n`,
 );
 process.exitCode = failures.length === 0 ? 0 : 1;

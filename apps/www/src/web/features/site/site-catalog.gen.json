@@ -1259,6 +1259,27 @@
       "secrets": [],
       "events": [],
       "files": 1
+    },
+    {
+      "name": "workflows",
+      "kind": "addon",
+      "title": "Workflows",
+      "description": "Cloudflare Workflows for processes that span minutes to weeks: steps that each run once and retry on their own, sleeps that cost nothing. Ships a welcome series (an email now, tips a day later) and an admin status endpoint.",
+      "needs": [
+        "auth",
+        "db",
+        "mail"
+      ],
+      "packages": [
+        "zod",
+        "hono"
+      ],
+      "bindings": [],
+      "secrets": [],
+      "events": [
+        "WelcomeWorkflow"
+      ],
+      "files": 4
     }
   ]
 }

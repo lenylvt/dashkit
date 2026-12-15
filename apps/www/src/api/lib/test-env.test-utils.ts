@@ -13,6 +13,7 @@ type ExtraBindings = {
   kvNamespaces?: Array<string>;
   queueProducers?: Record<string, string>;
   durableObjects?: Record<string, string>;
+  workflows?: Record<string, { name: string; className: string }>;
   script?: string;
 };
 

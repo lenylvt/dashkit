@@ -57,6 +57,8 @@ export default defineConfig({
     exports: {
       // One live-updates room per name (src/api/classes/realtime-room.ts), on SQLite storage.
       RealtimeRoom: { type: "durable-object", storage: "sqlite" },
+      // Welcome emails over a day (src/api/classes/welcome-workflow.ts); runs survive deploys.
+      WelcomeWorkflow: { type: "workflow", name: "dashkit-welcome" },
     },
     assets: {
       notFoundHandling: "single-page-application",
