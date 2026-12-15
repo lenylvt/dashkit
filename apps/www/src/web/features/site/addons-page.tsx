@@ -15,7 +15,7 @@ export function AddonsPage() {
   return (
     <DocsPage
       title="Add-ons"
-      description="Server capabilities wired to Cloudflare. Each one adds its bindings to cloudflare.config.ts, its secrets to .dev.vars and a note to CLAUDE.md."
+      description="Server capabilities wired to Cloudflare. Each one adds its bindings, triggers and classes to cloudflare.config.ts, its secrets to .dev.vars and a note to CLAUDE.md."
     >
       {ADDONS.map((addon) => (
         <section key={addon.name} aria-labelledby={`${addon.name}-title`}>
@@ -33,6 +33,7 @@ export function AddonsPage() {
                 <Properties.Item label="Also installs" value={listOrNone(addon.needs)} />
                 <Properties.Item label="Cloudflare bindings" value={listOrNone(addon.bindings)} />
                 <Properties.Item label="Secrets" value={listOrNone(addon.secrets)} />
+                <Properties.Item label="Worker events" value={listOrNone(addon.events)} />
               </Properties.Root>
               <CodeBlock
                 code={addCommand(addon)}

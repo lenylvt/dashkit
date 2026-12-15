@@ -128,6 +128,25 @@ type AddonManifest = {
 };
 
 export const ADDONS: Record<string, AddonManifest> = {
+  jobs: {
+    title: "Background jobs",
+    description:
+      "Cloudflare Queues behind enqueue(env.JOBS, name, payload): the payload is checked by the job's Zod schema, the job runs after the response, retried with a growing delay (30s to an hour), then parked in a dead letter queue. Sending mail is the first job.",
+    files: ["src/api/lib/jobs.ts", "src/api/jobs/**", "src/api/worker/jobs.ts"],
+    bindings: ["JOBS"],
+    triggers: ["queue:jobs"],
+    notes:
+      "jobs: define a job with defineJob in src/api/jobs/<job>.ts, name it in job-registry.ts, run it with enqueue(c.env.JOBS, name, payload). A job runs at least once, so it must be safe to run twice.",
+  },
+  cron: {
+    title: "Scheduled tasks",
+    description:
+      "Cron triggers that run typed tasks: each task names its schedule, runs beside the others, and a failure shows in the logs. Ships a nightly purge of expired sessions and sign-in links.",
+    files: ["src/api/lib/scheduled-task.ts", "src/api/scheduled/**", "src/api/worker/scheduled.ts"],
+    triggers: ["scheduled:0 3 * * *"],
+    notes:
+      'cron: a task lives in src/api/scheduled/<task>.ts and is named in task-registry.ts; a new schedule also goes in the triggers of cloudflare.config.ts ({ type: "scheduled", schedule }). Times are UTC.',
+  },
   db: {
     title: "Database",
     description:

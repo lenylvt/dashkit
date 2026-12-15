@@ -21,6 +21,8 @@ export function siteCatalogOf(registry: Registry) {
         .map(({ name }) => name)
         .filter((name) => !item.env.some((variable) => variable.name === name)),
       secrets: item.env.map(({ name }) => name),
+      // Queue consumers and cron schedules, then the classes it exports.
+      events: [...item.triggers, ...item.exports].map(({ name }) => name),
       files: item.files.length,
     }));
   return `${JSON.stringify({ items }, null, 2)}\n`;

@@ -35,9 +35,24 @@ export default defineConfig({
       FILES: bindings.r2({ name: "dashkit-files" }),
       // Writes per person or address: 60 a minute stops a runaway script, not a person.
       API_RATE_LIMIT: bindings.rateLimit({ namespace: "1001", simple: { limit: 60, period: 60 } }),
+      // Background jobs (src/api/jobs): enqueue(env.JOBS, "send-mail", …) returns at once.
+      JOBS: bindings.queue({ name: "dashkit-jobs" }),
     },
     // What invokes the Worker besides HTTP: queue consumers, cron schedules, inbound mail.
-    triggers: [],
+    triggers: [
+      // Runs the jobs (src/api/worker/jobs.ts): 5 tries with a growing delay, then the message waits
+      // in the dead letter queue for a look in the dashboard.
+      {
+        type: "queue",
+        name: "dashkit-jobs",
+        deadLetterQueue: "dashkit-jobs-failed",
+        maxBatchSize: 10,
+        maxBatchTimeout: 5,
+        maxRetries: 5,
+      },
+      // Nightly maintenance (src/api/scheduled), in UTC.
+      { type: "scheduled", schedule: "0 3 * * *" },
+    ],
     // The classes src/api/classes exports: Durable Objects and Workflows.
     exports: {},
     assets: {

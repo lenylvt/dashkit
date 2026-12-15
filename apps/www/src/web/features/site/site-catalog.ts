@@ -11,6 +11,7 @@ const catalogItemSchema = z.object({
   packages: z.array(z.string()),
   bindings: z.array(z.string()),
   secrets: z.array(z.string()),
+  events: z.array(z.string()),
   files: z.number(),
 });
 

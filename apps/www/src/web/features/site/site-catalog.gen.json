@@ -12,6 +12,7 @@
       ],
       "bindings": [],
       "secrets": [],
+      "events": [],
       "files": 1
     },
     {
@@ -26,6 +27,7 @@
       ],
       "bindings": [],
       "secrets": [],
+      "events": [],
       "files": 1
     },
     {
@@ -61,6 +63,7 @@
         "BETTER_AUTH_SECRET",
         "OWNER_EMAIL"
       ],
+      "events": [],
       "files": 31
     },
     {
@@ -74,6 +77,7 @@
       ],
       "bindings": [],
       "secrets": [],
+      "events": [],
       "files": 1
     },
     {
@@ -87,6 +91,7 @@
       ],
       "bindings": [],
       "secrets": [],
+      "events": [],
       "files": 1
     },
     {
@@ -100,6 +105,7 @@
       "packages": [],
       "bindings": [],
       "secrets": [],
+      "events": [],
       "files": 1
     },
     {
@@ -113,6 +119,7 @@
       ],
       "bindings": [],
       "secrets": [],
+      "events": [],
       "files": 1
     },
     {
@@ -126,6 +133,7 @@
       ],
       "bindings": [],
       "secrets": [],
+      "events": [],
       "files": 1
     },
     {
@@ -143,6 +151,7 @@
       ],
       "bindings": [],
       "secrets": [],
+      "events": [],
       "files": 1
     },
     {
@@ -158,6 +167,7 @@
         "CACHE"
       ],
       "secrets": [],
+      "events": [],
       "files": 2
     },
     {
@@ -174,6 +184,7 @@
       ],
       "bindings": [],
       "secrets": [],
+      "events": [],
       "files": 1
     },
     {
@@ -185,6 +196,7 @@
       "packages": [],
       "bindings": [],
       "secrets": [],
+      "events": [],
       "files": 1
     },
     {
@@ -200,6 +212,7 @@
       ],
       "bindings": [],
       "secrets": [],
+      "events": [],
       "files": 1
     },
     {
@@ -216,6 +229,7 @@
       ],
       "bindings": [],
       "secrets": [],
+      "events": [],
       "files": 1
     },
     {
@@ -231,6 +245,7 @@
       ],
       "bindings": [],
       "secrets": [],
+      "events": [],
       "files": 1
     },
     {
@@ -244,6 +259,7 @@
       "packages": [],
       "bindings": [],
       "secrets": [],
+      "events": [],
       "files": 1
     },
     {
@@ -258,6 +274,7 @@
       ],
       "bindings": [],
       "secrets": [],
+      "events": [],
       "files": 1
     },
     {
@@ -274,6 +291,7 @@
       ],
       "bindings": [],
       "secrets": [],
+      "events": [],
       "files": 1
     },
     {
@@ -287,6 +305,7 @@
       ],
       "bindings": [],
       "secrets": [],
+      "events": [],
       "files": 1
     },
     {
@@ -303,6 +322,7 @@
       ],
       "bindings": [],
       "secrets": [],
+      "events": [],
       "files": 1
     },
     {
@@ -316,7 +336,27 @@
       "packages": [],
       "bindings": [],
       "secrets": [],
+      "events": [],
       "files": 1
+    },
+    {
+      "name": "cron",
+      "kind": "addon",
+      "title": "Scheduled tasks",
+      "description": "Cron triggers that run typed tasks: each task names its schedule, runs beside the others, and a failure shows in the logs. Ships a nightly purge of expired sessions and sign-in links.",
+      "needs": [
+        "auth",
+        "db"
+      ],
+      "packages": [
+        "drizzle-orm"
+      ],
+      "bindings": [],
+      "secrets": [],
+      "events": [
+        "scheduled:0 3 * * *"
+      ],
+      "files": 5
     },
     {
       "name": "data-table",
@@ -334,6 +374,7 @@
       ],
       "bindings": [],
       "secrets": [],
+      "events": [],
       "files": 1
     },
     {
@@ -345,6 +386,7 @@
       "packages": [],
       "bindings": [],
       "secrets": [],
+      "events": [],
       "files": 1
     },
     {
@@ -362,6 +404,7 @@
       ],
       "bindings": [],
       "secrets": [],
+      "events": [],
       "files": 1
     },
     {
@@ -378,6 +421,7 @@
         "DB"
       ],
       "secrets": [],
+      "events": [],
       "files": 6
     },
     {
@@ -392,6 +436,7 @@
       ],
       "bindings": [],
       "secrets": [],
+      "events": [],
       "files": 1
     },
     {
@@ -406,6 +451,7 @@
       ],
       "bindings": [],
       "secrets": [],
+      "events": [],
       "files": 1
     },
     {
@@ -419,6 +465,7 @@
       ],
       "bindings": [],
       "secrets": [],
+      "events": [],
       "files": 1
     },
     {
@@ -433,6 +480,7 @@
       ],
       "bindings": [],
       "secrets": [],
+      "events": [],
       "files": 1
     },
     {
@@ -447,6 +495,7 @@
       ],
       "bindings": [],
       "secrets": [],
+      "events": [],
       "files": 1
     },
     {
@@ -464,6 +513,7 @@
       ],
       "bindings": [],
       "secrets": [],
+      "events": [],
       "files": 1
     },
     {
@@ -481,6 +531,7 @@
       ],
       "bindings": [],
       "secrets": [],
+      "events": [],
       "files": 1
     },
     {
@@ -494,6 +545,7 @@
       ],
       "bindings": [],
       "secrets": [],
+      "events": [],
       "files": 1
     },
     {
@@ -508,6 +560,7 @@
       ],
       "bindings": [],
       "secrets": [],
+      "events": [],
       "files": 1
     },
     {
@@ -531,6 +584,7 @@
       ],
       "bindings": [],
       "secrets": [],
+      "events": [],
       "files": 14
     },
     {
@@ -545,7 +599,28 @@
       ],
       "bindings": [],
       "secrets": [],
+      "events": [],
       "files": 1
+    },
+    {
+      "name": "jobs",
+      "kind": "addon",
+      "title": "Background jobs",
+      "description": "Cloudflare Queues behind enqueue(env.JOBS, name, payload): the payload is checked by the job's Zod schema, the job runs after the response, retried with a growing delay (30s to an hour), then parked in a dead letter queue. Sending mail is the first job.",
+      "needs": [
+        "mail"
+      ],
+      "packages": [
+        "zod"
+      ],
+      "bindings": [
+        "JOBS"
+      ],
+      "secrets": [],
+      "events": [
+        "queue:jobs"
+      ],
+      "files": 6
     },
     {
       "name": "list",
@@ -559,6 +634,7 @@
       ],
       "bindings": [],
       "secrets": [],
+      "events": [],
       "files": 1
     },
     {
@@ -573,6 +649,7 @@
         "MAIL_FROM"
       ],
       "secrets": [],
+      "events": [],
       "files": 1
     },
     {
@@ -588,6 +665,7 @@
       ],
       "bindings": [],
       "secrets": [],
+      "events": [],
       "files": 1
     },
     {
@@ -602,6 +680,7 @@
       ],
       "bindings": [],
       "secrets": [],
+      "events": [],
       "files": 1
     },
     {
@@ -617,6 +696,7 @@
       ],
       "bindings": [],
       "secrets": [],
+      "events": [],
       "files": 1
     },
     {
@@ -631,6 +711,7 @@
       ],
       "bindings": [],
       "secrets": [],
+      "events": [],
       "files": 1
     },
     {
@@ -644,6 +725,7 @@
       ],
       "bindings": [],
       "secrets": [],
+      "events": [],
       "files": 1
     },
     {
@@ -658,6 +740,7 @@
       ],
       "bindings": [],
       "secrets": [],
+      "events": [],
       "files": 1
     },
     {
@@ -672,6 +755,7 @@
       ],
       "bindings": [],
       "secrets": [],
+      "events": [],
       "files": 1
     },
     {
@@ -686,6 +770,7 @@
       ],
       "bindings": [],
       "secrets": [],
+      "events": [],
       "files": 1
     },
     {
@@ -700,6 +785,7 @@
       ],
       "bindings": [],
       "secrets": [],
+      "events": [],
       "files": 1
     },
     {
@@ -715,6 +801,7 @@
       ],
       "bindings": [],
       "secrets": [],
+      "events": [],
       "files": 1
     },
     {
@@ -728,6 +815,7 @@
       ],
       "bindings": [],
       "secrets": [],
+      "events": [],
       "files": 1
     },
     {
@@ -742,6 +830,7 @@
       ],
       "bindings": [],
       "secrets": [],
+      "events": [],
       "files": 1
     },
     {
@@ -757,6 +846,7 @@
         "API_RATE_LIMIT"
       ],
       "secrets": [],
+      "events": [],
       "files": 1
     },
     {
@@ -791,6 +881,7 @@
       ],
       "bindings": [],
       "secrets": [],
+      "events": [],
       "files": 22
     },
     {
@@ -808,6 +899,7 @@
       ],
       "bindings": [],
       "secrets": [],
+      "events": [],
       "files": 4
     },
     {
@@ -822,6 +914,7 @@
       ],
       "bindings": [],
       "secrets": [],
+      "events": [],
       "files": 1
     },
     {
@@ -836,6 +929,7 @@
       ],
       "bindings": [],
       "secrets": [],
+      "events": [],
       "files": 1
     },
     {
@@ -849,6 +943,7 @@
       ],
       "bindings": [],
       "secrets": [],
+      "events": [],
       "files": 1
     },
     {
@@ -863,6 +958,7 @@
       ],
       "bindings": [],
       "secrets": [],
+      "events": [],
       "files": 1
     },
     {
@@ -878,6 +974,7 @@
       ],
       "bindings": [],
       "secrets": [],
+      "events": [],
       "files": 1
     },
     {
@@ -889,6 +986,7 @@
       "packages": [],
       "bindings": [],
       "secrets": [],
+      "events": [],
       "files": 1
     },
     {
@@ -906,6 +1004,7 @@
       ],
       "bindings": [],
       "secrets": [],
+      "events": [],
       "files": 1
     },
     {
@@ -928,6 +1027,7 @@
         "FILES"
       ],
       "secrets": [],
+      "events": [],
       "files": 6
     },
     {
@@ -942,6 +1042,7 @@
       ],
       "bindings": [],
       "secrets": [],
+      "events": [],
       "files": 1
     },
     {
@@ -959,6 +1060,7 @@
       ],
       "bindings": [],
       "secrets": [],
+      "events": [],
       "files": 1
     },
     {
@@ -972,6 +1074,7 @@
       ],
       "bindings": [],
       "secrets": [],
+      "events": [],
       "files": 1
     },
     {
@@ -986,6 +1089,7 @@
       ],
       "bindings": [],
       "secrets": [],
+      "events": [],
       "files": 1
     },
     {
@@ -1001,6 +1105,7 @@
       ],
       "bindings": [],
       "secrets": [],
+      "events": [],
       "files": 1
     },
     {
@@ -1015,6 +1120,7 @@
       ],
       "bindings": [],
       "secrets": [],
+      "events": [],
       "files": 1
     },
     {
@@ -1028,6 +1134,7 @@
       ],
       "bindings": [],
       "secrets": [],
+      "events": [],
       "files": 1
     },
     {
@@ -1042,6 +1149,7 @@
       ],
       "bindings": [],
       "secrets": [],
+      "events": [],
       "files": 1
     },
     {
@@ -1055,6 +1163,7 @@
       ],
       "bindings": [],
       "secrets": [],
+      "events": [],
       "files": 2
     },
     {
@@ -1068,6 +1177,7 @@
       ],
       "bindings": [],
       "secrets": [],
+      "events": [],
       "files": 2
     },
     {
@@ -1082,6 +1192,7 @@
       ],
       "bindings": [],
       "secrets": [],
+      "events": [],
       "files": 2
     },
     {
@@ -1095,6 +1206,7 @@
       ],
       "bindings": [],
       "secrets": [],
+      "events": [],
       "files": 2
     },
     {
@@ -1108,6 +1220,7 @@
       ],
       "bindings": [],
       "secrets": [],
+      "events": [],
       "files": 1
     },
     {
@@ -1122,6 +1235,7 @@
       ],
       "bindings": [],
       "secrets": [],
+      "events": [],
       "files": 1
     }
   ]
