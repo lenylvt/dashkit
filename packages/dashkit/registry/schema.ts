@@ -25,7 +25,12 @@ export const registryFileSchema = z.object({ path: z.string(), content: z.string
 export const bindingSchema = z.object({ name: z.string(), comment: z.string(), code: z.string() });
 
 /** One line of .dev.vars.example, under its comment. */
-export const envVarSchema = z.object({ name: z.string(), comment: z.string() });
+export const envVarSchema = z.object({
+  name: z.string(),
+  comment: z.string(),
+  /** What .dev.vars gets locally, such as a provider's test key; empty to generate or leave blank. */
+  localValue: z.string(),
+});
 
 export const registryItemSchema = z.object({
   name: z.string().regex(/^[a-z][a-z0-9-]*$/),

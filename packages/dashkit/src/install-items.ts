@@ -207,7 +207,10 @@ function writeSharedFiles(
   const devVars = existsSync(devVarsPath) ? readFileSync(devVarsPath, "utf8") : "";
   const missing = env.filter(({ name }) => !new RegExp(`^${name}=`, "m").test(devVars));
   if (missing.length > 0) {
-    const lines = missing.map(({ name }) => `${name}=${localValue(name, localEnv)}`);
+    const lines = missing.map(
+      ({ name, localValue: preset }) =>
+        `${name}=${preset === "" ? localValue(name, localEnv) : preset}`,
+    );
     writeFileSync(
       devVarsPath,
       `${devVars}${devVars === "" || devVars.endsWith("\n") ? "" : "\n"}${lines.join("\n")}\n`,

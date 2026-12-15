@@ -388,7 +388,11 @@ export function buildRegistry(sources: RegistrySources): Registry {
           `${name} names the secret ${variable}, which apps/www/.dev.vars.example does not list`,
         );
       }
-      return { name: variable, comment: entry?.comment ?? "" };
+      return {
+        name: variable,
+        comment: entry?.comment ?? "",
+        localValue: addon.localEnv?.[variable] ?? "",
+      };
     });
     items.push({
       name,
