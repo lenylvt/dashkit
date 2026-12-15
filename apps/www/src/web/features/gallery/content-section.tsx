@@ -3,6 +3,7 @@ import { EmptyState } from "@/web/design-system/molecules/empty-state";
 import { Accordion } from "@/web/design-system/primitives/accordion";
 import { Button } from "@/web/design-system/primitives/button";
 import { Card } from "@/web/design-system/primitives/card";
+import { CodeBlock } from "@/web/design-system/primitives/code-block";
 import { Collapsible } from "@/web/design-system/primitives/collapsible";
 import { ScrollArea } from "@/web/design-system/primitives/scroll-area";
 import { Tabs } from "@/web/design-system/primitives/tabs";
@@ -59,6 +60,13 @@ export function ContentSection() {
       </Card.Panel>
       <Card.Panel>
         <EnterDemo />
+      </Card.Panel>
+      <Card.Panel className="flex flex-col gap-2">
+        <CodeBlock code="vpx dashkit add data-table" copyLabel="Copy command" />
+        <CodeBlock
+          code="vpx cf workers secrets update BETTER_AUTH_SECRET --worker acme-admin --env production"
+          copyLabel="Copy command"
+        />
       </Card.Panel>
       <Card.Panel>
         <Accordion.Root>

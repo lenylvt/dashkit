@@ -1,4 +1,5 @@
 import { createLink } from "@tanstack/react-router";
+import { cn } from "../foundations/cn";
 import type { ComponentProps, ReactNode } from "react";
 
 type RootProps = {
@@ -24,11 +25,25 @@ type RowProps = {
   description?: string;
   /** A date, a count or a Badge, aligned at the end. */
   meta?: ReactNode;
+  /**
+   * truncate (default): one line, full text on hover, for rows scanned by name. wrap: every line,
+   * where the description is what the reader came for (a catalog, a choice to make).
+   */
+  descriptionOverflow?: "truncate" | "wrap";
   /** One IconButton or a Menu trigger; it stays clickable above the row's link. */
   action?: ReactNode;
 };
 
-function Row({ leading, title, description, meta, action }: RowProps) {
+const DESCRIPTION_OVERFLOW = { truncate: "truncate", wrap: "text-pretty" } as const;
+
+function Row({
+  leading,
+  title,
+  description,
+  descriptionOverflow = "truncate",
+  meta,
+  action,
+}: RowProps) {
   return (
     <li className="relative flex min-h-14 items-center gap-3 px-3 py-2">
       {leading}
@@ -40,7 +55,13 @@ function Row({ leading, title, description, meta, action }: RowProps) {
           {title}
         </span>
         {description !== undefined && (
-          <span title={description} className="truncate text-caption text-secondary-foreground">
+          <span
+            title={descriptionOverflow === "truncate" ? description : undefined}
+            className={cn(
+              "text-caption text-secondary-foreground",
+              DESCRIPTION_OVERFLOW[descriptionOverflow],
+            )}
+          >
             {description}
           </span>
         )}
