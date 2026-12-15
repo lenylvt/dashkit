@@ -1,0 +1,57 @@
+# DashKit plan
+
+What DashKit is, where it is going and in what order. Update a step's status in the commit that finishes it.
+
+## The product
+
+DashKit scaffolds full-stack dashboards that are ready on the first commit: one Cloudflare Worker (Hono API + React app),
+Vite+ for every tool, a strict design system, and an agent setup (CLAUDE.md, rules, hooks, skills) that keeps the code to
+the same standard whoever writes it. People pick what they need; nothing else is installed.
+
+1. **Core, always installed.** The design system foundations (tokens, springs, theme, density, transitions), the
+   primitives the shell needs, and the automatic systems: navigation from route `staticData` (sidebar, ⌘K, "G then
+   letter", breadcrumb, titles), loading through `Reveal` (skeleton → content cross-fade), `Card.Panel resize`, icon
+   and text swaps, number changes, toasts with undo. Plus the config (Vite+, lint, git hooks, CI, Cloudflare) and the
+   agent setup.
+2. **Components, on demand.** Every other design-system piece is one item (`dashkit add data-table`). An item brings the
+   items it imports and the packages it needs, and nothing more: TanStack Virtual arrives with `list` or `data-table`,
+   TanStack Form with `forms`.
+3. **Add-ons, on demand.** Server capabilities wired to Cloudflare: `db` (D1 + Drizzle), `mail` (Cloudflare Email),
+   `auth` (Better Auth: email link and passkeys, no passwords; first account is the owner), `cache` (KV), `storage`
+   (R2, S3-compatible), `rate-limit`. Each declares its bindings, secrets, packages, scripts and agent notes.
+4. **Generators.** `dashkit add resource <name>`: table, API with tests, list and record pages, menu entry.
+5. **The site** (`apps/www`): every component live, every add-on and system explained, install commands. It is a
+   DashKit app with every item installed, so it is also the proof that they work together.
+
+## Principles
+
+- **The registry is computed, not curated.** `apps/www` holds every file at the path it gets in a project. An item's
+  files, its item dependencies and its npm packages come from the import graph; descriptions come from the design
+  system's `INDEX.md`. Only add-ons have a hand-written manifest, for what code cannot say (bindings, secrets, notes).
+- **Conventions over patches.** An add-on never edits a file someone else wrote. API features mount themselves
+  (`src/api/features/*/routes.ts` → generated `features.gen.ts`), tables are one file each in `src/shared/db/tables/`,
+  Hono's `ContextVariableMap` carries per-addon context. The CLI owns only marked blocks (bindings, env example,
+  installed list in CLAUDE.md) and `dashkit.json`.
+- **You own the code.** Files are copied, like shadcn/ui: no runtime package to upgrade around. `dashkit diff` shows
+  what changed upstream.
+- **Any registry.** The CLI reads the bundled registry, a folder or a URL, so a company can host its own items.
+- **Token-efficient agents.** CLAUDE.md stays under 60 lines; rules live in `.claude/rules/` scoped by path, so an agent
+  editing the API never loads the motion rules. Skills ship only when free to redistribute.
+
+## Steps
+
+| # | Step | Status |
+|---|------|--------|
+| 1 | Workspace: `apps/www` (site + every file), `packages/dashkit` (CLI, registry, template), monorepo-aware hooks | done |
+| 2 | API features mount themselves; tables split per feature; session context through `ContextVariableMap` | |
+| 3 | Add-ons in www: `mail`, `auth` rebuilt on email link + passkey, `cache`, `storage`, `rate-limit` | |
+| 4 | Registry: item schema, import-graph build, add-on manifests, tests (every file owned once, deps resolvable) | |
+| 5 | Template: strict CLAUDE.md + path-scoped rules from the web rules, hooks, free skills, CI, README | |
+| 6 | CLI: `init` (interactive or flags), `add`, `list`, `info`, `add resource`; end-to-end test of new projects | |
+| 7 | Site: home, docs, components with live demos, add-ons, systems | |
+| 8 | Verify: new projects (core only, every add-on) pass install, check, test, build; site seen at 390 and 1280, light and dark | |
+
+## Later
+
+`dashkit diff` and `update`, `doctor`, charts (read the dataviz skill first), team admin (invites, roles), queues and
+cron, Durable Objects for realtime, AI, published package and hosted registry.

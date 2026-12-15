@@ -1,0 +1,1 @@
+../../packages/dashkit/template/.claude/hooks/vite-plus.sh

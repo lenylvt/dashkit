@@ -14,7 +14,7 @@ permissions:
 
 jobs:
   check:
-    name: Check, test and build
+    name: Check, test and build every package
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -26,10 +26,10 @@ jobs:
           cache: true
 
       # The Env type and the Workers runtime types live in .cloudflare/types, which git ignores.
-      - run: vp run cf-typegen
+      - run: vp -C apps/www run cf-typegen
 
-      - run: vp check
+      - run: vp run -r check
 
-      - run: vp test
+      - run: vp run -r test
 
-      - run: vp build
+      - run: vp run -r build

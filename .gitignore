@@ -31,3 +31,5 @@ dist/
 .env*
 !.env.example
 .DS_Store
+# Interfaces magazine issues: paid content, read locally, never committed
+ISSUES.md
