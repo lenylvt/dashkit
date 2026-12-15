@@ -1,22 +1,26 @@
 import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 import { describe, expect, test } from "vite-plus/test";
 
-import { parseResourceNames, pickHotkey, renderResource } from "./render-resource";
+import { buildRegistry } from "../registry/build-registry";
+import { REGISTRY_SOURCES } from "../registry/registry-sources";
+import { parseResourceNames, pickHotkey, renderResource } from "./resource-names";
 
 // The templates are the projects resource with its names taken out. Rendered for "project", they
 // must give back the projects files exactly, so the generator always writes the reference as it is.
-// After changing a projects file, regenerate its template the same way, or this test says which.
+// The registry build makes them from apps/www, so this checks the names come back out cleanly.
 describe("the resource templates", () => {
   const projects = parseResourceNames("project");
 
   test("render back every file of the projects resource", async () => {
-    const files = await renderResource(projects, "P");
+    const generator = buildRegistry(REGISTRY_SOURCES).items.find(({ name }) => name === "resource");
+    const files = renderResource(generator?.files ?? [], projects, "P");
 
     expect(files.length).toBeGreaterThan(15);
     for (const file of files) {
       expect({ path: file.path, content: file.content }).toEqual({
         path: file.path,
-        content: await readFile(file.path, "utf8"),
+        content: await readFile(join(REGISTRY_SOURCES.www, file.path), "utf8"),
       });
     }
   });

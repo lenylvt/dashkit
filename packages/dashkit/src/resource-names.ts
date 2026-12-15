@@ -1,8 +1,4 @@
-import { readFile, readdir } from "node:fs/promises";
-import { join, relative } from "node:path";
-
-/** Where the resource templates live: the reference resource (projects) with its names as «resource». */
-export const TEMPLATES_DIR = "scripts/dashkit/templates";
+import type { RegistryFile } from "../registry/schema";
 
 const WORD = /^[a-z]+$/;
 
@@ -15,9 +11,7 @@ export type ResourceNames = { singular: string; plural: string };
  */
 export function parseResourceNames(singular: string | undefined, plural?: string) {
   if (singular === undefined || !WORD.test(singular)) {
-    throw new Error(
-      "Name the resource with one lowercase word: vp run dashkit add resource invoice",
-    );
+    throw new Error("Name the resource with one lowercase word: dashkit add resource invoice");
   }
   const names = { singular, plural: plural ?? `${singular}s` };
   if (!WORD.test(names.plural) || names.plural === names.singular) {
@@ -61,25 +55,14 @@ export function pickHotkey(names: ResourceNames, taken: ReadonlySet<string>) {
     .find((letter) => letter !== "G" && !taken.has(letter));
 }
 
-async function listFiles(directory: string): Promise<Array<string>> {
-  const entries = await readdir(directory, { withFileTypes: true });
-  const nested = await Promise.all(
-    entries.map((entry) => {
-      const path = join(directory, entry.name);
-      return entry.isDirectory() ? listFiles(path) : Promise.resolve([path]);
-    }),
-  );
-  return nested.flat();
-}
-
-/** Every file of a new resource: its path in the project, and its content. */
-export async function renderResource(names: ResourceNames, hotkey?: string) {
-  const root = join(TEMPLATES_DIR, "resource");
-  const templates = await listFiles(root);
-  return Promise.all(
-    templates.map(async (template) => ({
-      path: renderPath(relative(root, template), names),
-      content: renderTemplate(await readFile(template, "utf8"), names, hotkey),
-    })),
-  );
+/** Every file of a new resource, from the generator's templates: its path in the project, and its content. */
+export function renderResource(
+  templates: ReadonlyArray<RegistryFile>,
+  names: ResourceNames,
+  hotkey?: string,
+) {
+  return templates.map((template) => ({
+    path: renderPath(template.path, names),
+    content: renderTemplate(template.content, names, hotkey),
+  }));
 }

@@ -22,8 +22,11 @@ working here. The roadmap and its status: `PLAN.md`.
 - `vp install` at the root, then `vp run -r check`, `vp run -r test`, `vp run -r build` for everything, or
   `vp -C apps/www dev` for the site.
 - `vp -C packages/dashkit run registry` rebuilds the registry after a change in `apps/www`.
-- `vp -C packages/dashkit run e2e` creates projects in a temporary folder (core only, each add-on, everything) and
-  runs install, check, test and build in each: run it before a change to the template, the CLI or an add-on is done.
+- `vp -C packages/dashkit run e2e [core-only addon-auth …]` creates projects in a temporary folder (core only, each
+  add-on, everything plus a resource) and runs check, test and build in each: run it before a change to the
+  template, the CLI or an add-on is done. Online and slow (about two minutes).
+- `vp -C packages/dashkit run build` bundles the CLI and the registry into `dist/`; `node packages/dashkit/dist/cli.mjs`
+  runs it.
 
 ## Decisions
 

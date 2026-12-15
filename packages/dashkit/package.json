@@ -12,7 +12,9 @@
   "scripts": {
     "registry": "vpx ./registry/write-registry.ts",
     "check": "vp check",
-    "test": "vp test"
+    "test": "vp test",
+    "e2e": "vpx ./scripts/e2e.ts",
+    "build": "vp pack && vp run registry"
   },
   "dependencies": {
     "@clack/prompts": "^1.9.0",

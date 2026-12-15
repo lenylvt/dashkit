@@ -48,6 +48,8 @@ export const registryItemSchema = z.object({
 export const registrySchema = z.object({
   version: z.literal(1),
   items: z.array(registryItemSchema),
+  /** Versions the workspace pins once (pnpm catalog), such as vite: a project pins them in its overrides. */
+  catalog: z.record(z.string(), z.string()),
   /** The design system's full INDEX.md; a project gets the lines of what it has. */
   designSystemIndex: z.string(),
 });

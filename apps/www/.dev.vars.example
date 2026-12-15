@@ -1,5 +1,6 @@
 # Local secrets for `vp dev`. Copy to .dev.vars (gitignored) and fill in.
 # Production: vpx cf workers secrets update <NAME> --worker dashkit
+
 # Any 32+ random bytes: openssl rand -base64 32
 BETTER_AUTH_SECRET=
 # The email that creates the first account and becomes the admin. Locally, sign-in emails are

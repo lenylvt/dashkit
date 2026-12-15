@@ -12,7 +12,6 @@
     "deploy": "vp build && cf deploy --prebuilt",
     "db:generate": "drizzle-kit generate",
     "db:migrate:local": "vpx ./scripts/db-migrate-local.ts",
-    "dashkit": "vpx ./scripts/dashkit.ts",
     "check": "vp check",
     "test": "vp test"
   },

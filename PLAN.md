@@ -43,11 +43,11 @@ the same standard whoever writes it. People pick what they need; nothing else is
 | # | Step | Status |
 |---|------|--------|
 | 1 | Workspace: `apps/www` (site + every file), `packages/dashkit` (CLI, registry, template), monorepo-aware hooks | done |
-| 2 | API features mount themselves; tables split per feature; session context through `ContextVariableMap` | |
-| 3 | Add-ons in www: `mail`, `auth` rebuilt on email link + passkey, `cache`, `storage`, `rate-limit` | |
-| 4 | Registry: item schema, import-graph build, add-on manifests, tests (every file owned once, deps resolvable) | |
-| 5 | Template: strict CLAUDE.md + path-scoped rules from the web rules, hooks, free skills, CI, README | |
-| 6 | CLI: `init` (interactive or flags), `add`, `list`, `info`, `add resource`; end-to-end test of new projects | |
+| 2 | API features mount themselves; tables split per feature; signed-in routes typed by `SignedInEnv` | done |
+| 3 | Add-ons in www: `mail`, `auth` rebuilt on email link + passkey, `cache`, `storage`, `rate-limit` | done (passkey ceremony not tried in a browser) |
+| 4 | Registry: item schema, import-graph build, add-on manifests, tests (every file owned once, deps resolvable) | done |
+| 5 | Template: strict CLAUDE.md + path-scoped rules from the web rules, hooks, free skills, CI, README | done |
+| 6 | CLI: `init` (interactive or flags), `add`, `list`, `info`, `add resource`; end-to-end test of new projects | done (`vp run e2e`: 8 projects pass) |
 | 7 | Site: home, docs, components with live demos, add-ons, systems | |
 | 8 | Verify: new projects (core only, every add-on) pass install, check, test, build; site seen at 390 and 1280, light and dark | |
 

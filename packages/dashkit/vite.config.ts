@@ -35,6 +35,8 @@ export default defineConfig({
       "typescript/consistent-type-assertions": ["error", { assertionStyle: "never" }],
     },
   },
+  // The CLI is one ESM file run by node; zod and @clack/prompts stay dependencies.
+  pack: { entry: ["src/cli.ts"], platform: "node", format: "esm", fixedExtension: true },
   test: { include: ["src/**/*.test.ts", "registry/**/*.test.ts"] },
   staged: { "*": "vp check --fix" },
 });

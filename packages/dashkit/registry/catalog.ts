@@ -23,8 +23,6 @@ export const PROJECT_FILES = [
 /** Files of the site alone: never copied into a project, never imported by an item. */
 export const SITE_ONLY = [
   "migrations/**",
-  "scripts/dashkit.ts",
-  "scripts/dashkit/**",
   "src/web/features/site/**",
   "src/web/routes/(site)/**",
   "src/web/features/gallery/**",

@@ -17,7 +17,29 @@ import type { ItemKind, Registry, RegistryFile, RegistryItem } from "./schema";
 import { importsOf, listSourceFiles, resolveImport } from "./source-graph";
 
 /** Where the registry is read from: the site, the template of a new project, the git hooks. */
-export type RegistrySources = { www: string; template: string; gitHooks: string };
+export type RegistrySources = {
+  www: string;
+  template: string;
+  gitHooks: string;
+  workspace: string;
+};
+
+/** The `catalog:` block of pnpm-workspace.yaml: one `name: version` per indented line. */
+export function readCatalog(workspaceYaml: string) {
+  const catalog: Record<string, string> = {};
+  let isInCatalog = false;
+  for (const line of workspaceYaml.split("\n")) {
+    if (/^\S/.test(line)) {
+      isInCatalog = line.trim() === "catalog:";
+      continue;
+    }
+    const entry = /^\s+["']?([^"':]+)["']?:\s*["']?([^"'\s]+)["']?\s*$/.exec(line);
+    if (isInCatalog && entry?.[1] !== undefined && entry[2] !== undefined) {
+      catalog[entry[1]] = entry[2];
+    }
+  }
+  return catalog;
+}
 
 const packageManifestSchema = z.object({
   dependencies: z.record(z.string(), z.string()).optional(),
@@ -85,7 +107,10 @@ function describeFromIndex(index: string, path: string) {
     .slice(colon + 2)
     .replaceAll(/`@\/web\/[^`]+`/g, "")
     .trim();
-  return { title: line.slice(2, colon), description };
+  return {
+    title: line.slice(2, colon),
+    description: `${description.charAt(0).toUpperCase()}${description.slice(1)}`,
+  };
 }
 
 /** Replaces the reference resource's names with the generator's placeholders. */
@@ -168,7 +193,11 @@ export function buildRegistry(sources: RegistrySources): Registry {
 
   // The core: its roots and every piece they reach.
   const queue = files.filter(
-    (path) => !siteOnly.has(path) && !owners.has(path) && matchesAny(path, CORE_ROOTS),
+    (path) =>
+      !siteOnly.has(path) &&
+      !external.has(path) &&
+      !owners.has(path) &&
+      matchesAny(path, CORE_ROOTS),
   );
   for (const path of queue) {
     owners.set(path, CORE);
@@ -203,8 +232,11 @@ export function buildRegistry(sources: RegistrySources): Registry {
 
   // Packages, with the version and the list (dependencies or devDependencies) www gives them.
   const manifest = packageManifestSchema.parse(JSON.parse(read("package.json")));
+  const catalog = readCatalog(readFileSync(sources.workspace, "utf8"));
   const packageEntry = (name: string) => {
-    const version = manifest.dependencies?.[name] ?? manifest.devDependencies?.[name];
+    const listed = manifest.dependencies?.[name] ?? manifest.devDependencies?.[name];
+    // A project has no catalog: it gets the version the workspace pins.
+    const version = listed === "catalog:" ? catalog[name] : listed;
     return version === undefined
       ? undefined
       : { version, isDev: manifest.dependencies?.[name] === undefined };
@@ -333,7 +365,10 @@ export function buildRegistry(sources: RegistrySources): Registry {
       return {
         name: binding,
         comment: entry?.comment ?? "",
-        code: (entry?.code ?? "").replaceAll('"dashkit-', '"{{name}}-'),
+        code: (entry?.code ?? "")
+          .replaceAll('"dashkit-', '"{{name}}-')
+          // The site's sender; a project sets its own onboarded domain.
+          .replaceAll("@dashkit.dev", "@example.com"),
       };
     });
     const env = (addon.env ?? []).map((variable) => {
@@ -386,6 +421,7 @@ export function buildRegistry(sources: RegistrySources): Registry {
   }
   return {
     version: 1,
+    catalog,
     items: items.toSorted((first, second) => first.name.localeCompare(second.name)),
     designSystemIndex: index,
   };
