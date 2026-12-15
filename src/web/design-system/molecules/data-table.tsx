@@ -263,7 +263,7 @@ export function DataTable<Row>({
           <table
             aria-rowcount={isVirtual ? rows.length + 1 : undefined}
             // Fixed layout: the widths come from the columns, never from the rows on screen.
-            className="w-full min-w-120 table-fixed border-collapse"
+            className="w-full table-fixed border-collapse sm:min-w-120"
           >
             <caption className="sr-only">{label}</caption>
             <ColumnWidths

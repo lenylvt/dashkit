@@ -34,7 +34,7 @@ export function GallerySidebar() {
             key={section.id}
             to="/design-system"
             hash={section.id}
-            search={(previous) => previous}
+            search
             activeOptions={{ includeHash: true }}
             icon={SECTION_ICONS[section.id]}
             label={section.title}

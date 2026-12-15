@@ -52,7 +52,8 @@ export function cellClass(
 ) {
   return cn(
     "px-3 whitespace-nowrap",
-    align === "end" && "text-end tabular-nums",
+    // Header cells center by default in browsers; every cell states its side.
+    align === "end" ? "text-end tabular-nums" : "text-start",
     priority === "wide" && "hidden sm:table-cell",
   );
 }
@@ -76,7 +77,7 @@ export function DataTableSkeleton({
   return (
     <div inert className="flex flex-col gap-2">
       <div className="min-h-control" />
-      <table className="w-full min-w-120 table-fixed border-collapse">
+      <table className="w-full table-fixed border-collapse sm:min-w-120">
         <ColumnWidths columns={columns} hasSelection={hasSelection} hasRowActions={hasRowActions} />
         <thead>
           <tr className="h-10 border-b border-divider text-start text-caption text-secondary-foreground">

@@ -31,7 +31,7 @@ export function Reveal({ isLoading, skeleton, label, children }: RevealProps) {
         {isLoading ? (
           <m.div
             key="skeleton"
-            className="col-start-1 row-start-1"
+            className="col-start-1 row-start-1 min-w-0"
             variants={{
               shown: { opacity: 1, filter: "blur(0px)", transition: INSTANT },
               gone: { opacity: 0, filter: reveal.blur, transition: reveal.transition },
@@ -45,7 +45,7 @@ export function Reveal({ isLoading, skeleton, label, children }: RevealProps) {
         ) : (
           <m.div
             key="content"
-            className="col-start-1 row-start-1"
+            className="col-start-1 row-start-1 min-w-0"
             variants={{
               shown: { opacity: 1, filter: "blur(0px)", transition: reveal.transition },
               hidden: { opacity: 0, filter: reveal.blur, transition: INSTANT },
