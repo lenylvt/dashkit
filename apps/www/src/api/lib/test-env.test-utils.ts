@@ -4,8 +4,17 @@ import { Miniflare, convertV4MiniflareOptions } from "miniflare";
 
 import app from "../index";
 
-/** Bindings a feature's tests add, named as in cloudflare.config.ts: `{ r2Buckets: ["FILES"] }`. */
-type ExtraBindings = { r2Buckets?: Array<string>; kvNamespaces?: Array<string> };
+/**
+ * Bindings a feature's tests add, named as in cloudflare.config.ts: `{ r2Buckets: ["FILES"] }`.
+ * `script` replaces the empty Worker with one that exports the classes `durableObjects` name.
+ */
+type ExtraBindings = {
+  r2Buckets?: Array<string>;
+  kvNamespaces?: Array<string>;
+  queueProducers?: Record<string, string>;
+  durableObjects?: Record<string, string>;
+  script?: string;
+};
 
 /**
  * A real D1 database and rate limiter, run by workerd, with the migrations applied: tests call the
@@ -46,7 +55,7 @@ export async function createTestEnv(extra: ExtraBindings = {}) {
     return app.request(path, { ...init, headers }, env);
   };
 
-  return { env, request, dispose: () => miniflare.dispose() };
+  return { env, miniflare, request, dispose: () => miniflare.dispose() };
 }
 
 /** The session cookie a response sets, to send with the next request. */

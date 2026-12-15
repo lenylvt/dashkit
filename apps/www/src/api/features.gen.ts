@@ -6,6 +6,7 @@ import type { AppEnv } from "./lib/app-env";
 import { routes as auth } from "./features/auth/routes";
 import { routes as files } from "./features/files/routes";
 import { routes as projects } from "./features/projects/routes";
+import { routes as realtime } from "./features/realtime/routes";
 import { routes as setup } from "./features/setup/routes";
 
-export const features = new Hono<AppEnv>().route("/auth", auth).route("/files", files).route("/projects", projects).route("/setup", setup);
+export const features = new Hono<AppEnv>().route("/auth", auth).route("/files", files).route("/projects", projects).route("/realtime", realtime).route("/setup", setup);

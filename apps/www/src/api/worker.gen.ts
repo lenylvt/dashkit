@@ -4,6 +4,8 @@ import { composeWorkerParts } from "./lib/worker-part";
 import { part as jobs } from "./worker/jobs";
 import { part as scheduled } from "./worker/scheduled";
 
+export * from "./classes/realtime-room";
+
 export default {
   fetch: app.fetch,
   ...composeWorkerParts([jobs, scheduled]),

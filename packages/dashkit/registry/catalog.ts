@@ -73,6 +73,8 @@ export const CORE_ROOTS = [
   "src/api/lib/app-env.ts",
   "src/api/lib/worker-part.ts",
   "src/api/lib/worker-part.test.ts",
+  "src/api/lib/worker-exports.ts",
+  "src/api/lib/worker-module.test-utils.ts",
   "src/api/lib/validate.ts",
 ];
 
@@ -137,6 +139,21 @@ export const ADDONS: Record<string, AddonManifest> = {
     triggers: ["queue:jobs"],
     notes:
       "jobs: define a job with defineJob in src/api/jobs/<job>.ts, name it in job-registry.ts, run it with enqueue(c.env.JOBS, name, payload). A job runs at least once, so it must be safe to run twice.",
+  },
+  realtime: {
+    title: "Realtime",
+    description:
+      "Durable Objects with WebSocket hibernation: useRealtime(room) keeps a page connected, publish() tells everyone in a room to refetch a query, and each room counts who is in it. Reconnects on its own; only signed-in pages of your own origin get in.",
+    files: [
+      "src/shared/realtime.ts",
+      "src/api/classes/realtime-room.ts",
+      "src/api/lib/realtime.ts",
+      "src/api/features/realtime/**",
+      "src/web/features/realtime/**",
+    ],
+    exports: ["RealtimeRoom"],
+    notes:
+      'realtime: after a write, await publish(workerExports(c.executionCtx).RealtimeRoom, room, { type: "invalidate", queryKey }); a page calls useRealtime(room) from src/web/features/realtime. Rooms are open to every signed-in person.',
   },
   cron: {
     title: "Scheduled tasks",

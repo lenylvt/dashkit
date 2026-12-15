@@ -850,6 +850,28 @@
       "files": 1
     },
     {
+      "name": "realtime",
+      "kind": "addon",
+      "title": "Realtime",
+      "description": "Durable Objects with WebSocket hibernation: useRealtime(room) keeps a page connected, publish() tells everyone in a room to refetch a query, and each room counts who is in it. Reconnects on its own; only signed-in pages of your own origin get in.",
+      "needs": [
+        "auth",
+        "db"
+      ],
+      "packages": [
+        "hono",
+        "zod",
+        "@tanstack/react-query",
+        "react"
+      ],
+      "bindings": [],
+      "secrets": [],
+      "events": [
+        "RealtimeRoom"
+      ],
+      "files": 7
+    },
+    {
       "name": "resource",
       "kind": "generator",
       "title": "Resource",

@@ -54,7 +54,10 @@ export default defineConfig({
       { type: "scheduled", schedule: "0 3 * * *" },
     ],
     // The classes src/api/classes exports: Durable Objects and Workflows.
-    exports: {},
+    exports: {
+      // One live-updates room per name (src/api/classes/realtime-room.ts), on SQLite storage.
+      RealtimeRoom: { type: "durable-object", storage: "sqlite" },
+    },
     assets: {
       notFoundHandling: "single-page-application",
       // Only /api reaches the Worker; every other path is the React app.
