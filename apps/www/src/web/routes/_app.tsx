@@ -1,7 +1,6 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
 
-import { DashboardLayout } from "@/web/dashkit/navigation/dashboard-layout";
-import { sessionQuery } from "@/web/features/auth";
+import { SignedInLayout, sessionQuery } from "@/web/features/auth";
 
 // Every page under routes/_app/ sits in the dashboard frame, behind sign-in; sign-in itself does not.
 export const Route = createFileRoute("/_app")({
@@ -12,5 +11,5 @@ export const Route = createFileRoute("/_app")({
     }
     return { user: session.user };
   },
-  component: DashboardLayout,
+  component: SignedInLayout,
 });

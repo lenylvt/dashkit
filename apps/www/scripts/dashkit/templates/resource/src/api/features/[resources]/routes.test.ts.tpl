@@ -1,7 +1,8 @@
 import { afterAll, beforeAll, describe, expect, test } from "vite-plus/test";
 import { z } from "zod";
 
-import { createTestEnv, sessionCookie } from "@/api/lib/test-env.test-utils";
+import { signIn } from "@/api/lib/sign-in.test-utils";
+import { createTestEnv } from "@/api/lib/test-env.test-utils";
 import type { «Resource»Input } from "@/shared/«resources»";
 
 const createdSchema = z.object({ id: z.string() });
@@ -12,15 +13,7 @@ let cookie: string;
 
 beforeAll(async () => {
   testEnv = await createTestEnv();
-  const response = await testEnv.request("/api/auth/sign-up/email", {
-    method: "POST",
-    body: JSON.stringify({
-      name: "Ada",
-      email: "ada@example.com",
-      password: "correct horse battery",
-    }),
-  });
-  cookie = sessionCookie(response);
+  cookie = await signIn(testEnv, "ada@example.com");
 });
 
 afterAll(async () => {

@@ -2,6 +2,8 @@ import { useId } from "react";
 import type { ReactNode } from "react";
 
 import { Card } from "../primitives/card";
+import { Reveal } from "../primitives/reveal";
+import { Skeleton } from "../primitives/skeleton";
 
 type SectionProps = {
   title: string;
@@ -9,11 +11,23 @@ type SectionProps = {
   description?: string;
   /** SettingsSection.Row, one per setting. */
   children: ReactNode;
+  /** Rows that come from the server: skeleton rows until they arrive, then the reveal. */
+  loading?: { isLoading: boolean; label: string };
 };
 
+function RowSkeleton() {
+  return (
+    <div className="flex flex-col gap-1.5 px-4 py-3.5">
+      <Skeleton shape="text" className="w-32" />
+      <Skeleton shape="text" className="w-56 max-w-full" />
+    </div>
+  );
+}
+
 /** A group of settings under a heading, its rows in one card, divided by hairlines. */
-function Section({ title, description, children }: SectionProps) {
+function Section({ title, description, children, loading }: SectionProps) {
   const titleId = useId();
+  const rows = <div className="flex flex-col divide-y divide-divider">{children}</div>;
   return (
     <section aria-labelledby={titleId} className="flex flex-col gap-3">
       <div className="flex flex-col gap-1">
@@ -27,9 +41,15 @@ function Section({ title, description, children }: SectionProps) {
         )}
       </div>
       <Card.Root>
-        <Card.Panel padding="none">
-          <div className="flex flex-col divide-y divide-divider">{children}</div>
-        </Card.Panel>
+        {loading === undefined ? (
+          <Card.Panel padding="none">{rows}</Card.Panel>
+        ) : (
+          <Card.Panel padding="none" resize="animate">
+            <Reveal isLoading={loading.isLoading} label={loading.label} skeleton={<RowSkeleton />}>
+              {rows}
+            </Reveal>
+          </Card.Panel>
+        )}
       </Card.Root>
     </section>
   );

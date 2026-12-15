@@ -10,5 +10,8 @@ export const safeRedirectSchema = z
   .optional()
   .catch(undefined);
 
-/** The search params of the sign-in page. */
-export const signInSearchSchema = z.object({ redirect: safeRedirectSchema });
+/** The search params of the sign-in page: where to go next, and why a link sent them back. */
+export const signInSearchSchema = z.object({
+  redirect: safeRedirectSchema,
+  error: z.string().max(64).optional().catch(undefined),
+});

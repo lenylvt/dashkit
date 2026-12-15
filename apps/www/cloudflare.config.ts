@@ -13,6 +13,8 @@ export default defineConfig({
     compatibilityFlags: ["nodejs_compat"],
     observability: { enabled: true },
     env: {
+      // The product's name, as emails and passkey prompts show it.
+      APP_NAME: bindings.text("DashKit"),
       // Created on the first deploy under this name; local dev keeps its own copy in .cloudflare/.
       DB: bindings.d1({ name: "dashkit-db" }),
       // Signs sessions: 32+ random bytes (openssl rand -base64 32). Local: .dev.vars.
@@ -20,6 +22,11 @@ export default defineConfig({
       // The email allowed to create the first account, which becomes the admin. Set before the first
       // visit, so nobody who finds the new site first can take it.
       OWNER_EMAIL: bindings.secret(),
+      // Cloudflare Email Service: sign-in links and other mail. Production needs the sender's domain
+      // onboarded (dashboard → Email Service); locally each email is written to a file instead.
+      EMAIL: bindings.sendEmail(),
+      // The address mail comes from, on a domain onboarded to Email Service.
+      MAIL_FROM: bindings.text("no-reply@dashkit.dev"),
       // Writes per person or address: 60 a minute stops a runaway script, not a person.
       API_RATE_LIMIT: bindings.rateLimit({ namespace: "1001", simple: { limit: 60, period: 60 } }),
     },

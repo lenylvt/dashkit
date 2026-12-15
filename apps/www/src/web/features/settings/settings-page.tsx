@@ -3,7 +3,6 @@ import { SettingsSection } from "@/web/design-system/molecules/settings-section"
 import { Select } from "@/web/design-system/primitives/select";
 import { DashboardPage } from "@/web/dashkit/navigation/dashboard-page";
 
-import { AccountSection } from "./account-section";
 import { THEME_OPTIONS } from "./theme-options";
 
 export function SettingsPage() {
@@ -27,7 +26,6 @@ export function SettingsPage() {
           }
         />
       </SettingsSection.Root>
-      <AccountSection />
     </DashboardPage>
   );
 }
