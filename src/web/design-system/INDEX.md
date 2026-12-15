@@ -11,7 +11,7 @@ molecules are built from primitives; features build from both. Imports only go d
 - springs: the three motion tiers (fast, moderate, slow) and enter and exit values. `@/web/design-system/foundations/springs`
 - icons: the app's icon set, the only import of an icon library. `@/web/design-system/foundations/icons`
 - density: DensityProvider and useDensity, the default or compact size step of a region. `@/web/design-system/foundations/density`
-- theme: applySystemTheme and useTheme, light and dark from the system. `@/web/design-system/foundations/theme`
+- theme: applySystemTheme (once at startup), useTheme (light or dark in use), and the person's choice: `THEME_PREFERENCES` (system, light, dark), useThemePreference, setThemePreference. `@/web/design-system/foundations/theme`
 - direction: DirectionProvider, the reading direction from `<html dir>` for every Base UI part; wraps the app once. `@/web/design-system/foundations/direction`
 - motion-provider: LazyMotion and reduced motion, wrapped once at the root. `@/web/design-system/foundations/motion-provider`
 - contentSwapVariants: Page side-by-side in place, the Motion variants for content swapping inside one surface (StepDialog's steps, the phone menu's tabs): enters from the side it comes from, leaves the other way with a blur. With AnimatePresence popLayout and a measured height. `@/web/design-system/foundations/content-swap`
