@@ -51,6 +51,15 @@ export const Route = createFileRoute("/_app/invoices")({
 `vite/api-features.ts` writes `src/api/features.gen.ts`, which mounts it at `/api/<feature>`; the web client is
 typed from it. Never edit `features.gen.ts` or `route-tree.gen.ts`.
 
+## Worker events and classes
+
+- `vite/worker-parts.ts` writes `src/api/worker.gen.ts`, the Worker's entry: `app.fetch`, every `part` exported by
+  `src/api/worker/*.ts` (composed by `composeWorkerParts`: all run, failures are reported together) and every class
+  of `src/api/classes/*.ts`. Never edit it; add a file instead.
+- A cron is a task in `src/api/scheduled/` named in `task-registry.ts`; a queue job is a `defineJob` in
+  `src/api/jobs/` named in `job-registry.ts` and sent with `enqueue`. Both also need their entry under `triggers` in
+  `cloudflare.config.ts`; a class needs one under `exports`.
+
 ## Data and forms
 
 - `readResponse(api.api.invoices.$get({ query }))` returns the typed body or throws an `ApiError` with the API's

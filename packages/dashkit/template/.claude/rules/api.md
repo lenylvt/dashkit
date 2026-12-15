@@ -26,4 +26,8 @@ paths:
   (`.dev.vars.example` is committed), production ones with `vpx cf workers secrets update <NAME> --worker {{name}}`.
   No `process.env`.
 - Storage by need: D1 for records, KV for cache, R2 for files, Durable Objects for realtime or per-entity state.
+- Worker events beyond HTTP: a file in `src/api/worker/<name>.ts` exports `part` (a `WorkerPart`: `scheduled`, `queue`,
+  `email`) and a class in `src/api/classes/<name>.ts` (Durable Object, Workflow) is exported by the Worker; the build
+  writes `src/api/worker.gen.ts` from both. Declare each in `cloudflare.config.ts` (`triggers` for crons and queue
+  consumers, `exports` for classes) and reach a class with `workerExports(c.executionCtx).<Class>`.
 - Return types are inferred; pin a contract with `satisfies`. Every promise is awaited or returned. `===` only.
