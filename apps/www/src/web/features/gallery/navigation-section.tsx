@@ -38,9 +38,9 @@ export function NavigationSection() {
       <Card.Panel className="flex flex-col gap-2">
         <p className="text-body text-secondary-foreground text-pretty">
           Pages live in your workspace. Read the{" "}
-          <Link to="/design-system">design system guide</Link> before you start.
+          <Link to="/docs/components">design system guide</Link> before you start.
         </p>
-        <Link variant="more" to="/design-system">
+        <Link variant="more" to="/docs/components">
           Learn more about pages
         </Link>
       </Card.Panel>

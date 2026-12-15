@@ -64,6 +64,7 @@ export default defineConfig({
       ".cloudflare/**",
       "src/web/route-tree.gen.ts",
       "src/api/features.gen.ts",
+      "src/web/features/site/site-catalog.gen.json",
     ],
     sortPackageJson: true,
   },
@@ -90,6 +91,7 @@ export default defineConfig({
       ".cloudflare/**",
       "src/web/route-tree.gen.ts",
       "src/api/features.gen.ts",
+      "src/web/features/site/site-catalog.gen.json",
     ],
     rules: {
       ...cloudflareLint.rules,

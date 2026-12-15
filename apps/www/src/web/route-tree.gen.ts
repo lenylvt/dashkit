@@ -10,12 +10,16 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as AppRouteImport } from './routes/_app'
-import { Route as DesignSystemRouteImport } from './routes/design-system'
+import { Route as DocsRouteImport } from './routes/docs'
 import { Route as SignInRouteImport } from './routes/sign-in'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
 import { Route as AppAccountRouteImport } from './routes/_app/account'
 import { Route as AppProjectsRouteImport } from './routes/_app/projects'
 import { Route as AppSettingsRouteImport } from './routes/_app/settings'
+import { Route as DocsIndexRouteImport } from './routes/docs.index'
+import { Route as DocsAddonsRouteImport } from './routes/docs.addons'
+import { Route as DocsCatalogRouteImport } from './routes/docs.catalog'
+import { Route as DocsComponentsRouteImport } from './routes/docs.components'
 import { Route as AppProjectsIndexRouteImport } from './routes/_app/projects.index'
 import { Route as AppProjectsProjectIdRouteImport } from './routes/_app/projects.$projectId'
 
@@ -23,9 +27,9 @@ const AppRoute = AppRouteImport.update({
   id: '/_app',
   getParentRoute: () => rootRouteImport,
 } as any)
-const DesignSystemRoute = DesignSystemRouteImport.update({
-  id: '/design-system',
-  path: '/design-system',
+const DocsRoute = DocsRouteImport.update({
+  id: '/docs',
+  path: '/docs',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SignInRoute = SignInRouteImport.update({
@@ -53,6 +57,26 @@ const AppSettingsRoute = AppSettingsRouteImport.update({
   path: '/settings',
   getParentRoute: () => AppRoute,
 } as any)
+const DocsIndexRoute = DocsIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => DocsRoute,
+} as any)
+const DocsAddonsRoute = DocsAddonsRouteImport.update({
+  id: '/addons',
+  path: '/addons',
+  getParentRoute: () => DocsRoute,
+} as any)
+const DocsCatalogRoute = DocsCatalogRouteImport.update({
+  id: '/catalog',
+  path: '/catalog',
+  getParentRoute: () => DocsRoute,
+} as any)
+const DocsComponentsRoute = DocsComponentsRouteImport.update({
+  id: '/components',
+  path: '/components',
+  getParentRoute: () => DocsRoute,
+} as any)
 const AppProjectsIndexRoute = AppProjectsIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -66,32 +90,43 @@ const AppProjectsProjectIdRoute = AppProjectsProjectIdRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
-  '/design-system': typeof DesignSystemRoute
+  '/docs': typeof DocsRouteWithChildren
   '/sign-in': typeof SignInRoute
   '/account': typeof AppAccountRoute
   '/projects': typeof AppProjectsRouteWithChildren
   '/settings': typeof AppSettingsRoute
+  '/docs/addons': typeof DocsAddonsRoute
+  '/docs/catalog': typeof DocsCatalogRoute
+  '/docs/components': typeof DocsComponentsRoute
+  '/docs/': typeof DocsIndexRoute
   '/projects/$projectId': typeof AppProjectsProjectIdRoute
   '/projects/': typeof AppProjectsIndexRoute
 }
 export interface FileRoutesByTo {
-  '/design-system': typeof DesignSystemRoute
   '/sign-in': typeof SignInRoute
   '/account': typeof AppAccountRoute
   '/settings': typeof AppSettingsRoute
+  '/docs/addons': typeof DocsAddonsRoute
+  '/docs/catalog': typeof DocsCatalogRoute
+  '/docs/components': typeof DocsComponentsRoute
   '/': typeof AppIndexRoute
+  '/docs': typeof DocsIndexRoute
   '/projects/$projectId': typeof AppProjectsProjectIdRoute
   '/projects': typeof AppProjectsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_app': typeof AppRouteWithChildren
-  '/design-system': typeof DesignSystemRoute
+  '/docs': typeof DocsRouteWithChildren
   '/sign-in': typeof SignInRoute
   '/_app/account': typeof AppAccountRoute
   '/_app/projects': typeof AppProjectsRouteWithChildren
   '/_app/settings': typeof AppSettingsRoute
+  '/docs/addons': typeof DocsAddonsRoute
+  '/docs/catalog': typeof DocsCatalogRoute
+  '/docs/components': typeof DocsComponentsRoute
   '/_app/': typeof AppIndexRoute
+  '/docs/': typeof DocsIndexRoute
   '/_app/projects/$projectId': typeof AppProjectsProjectIdRoute
   '/_app/projects/': typeof AppProjectsIndexRoute
 }
@@ -99,38 +134,49 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
-    | '/design-system'
+    | '/docs'
     | '/sign-in'
     | '/account'
     | '/projects'
     | '/settings'
+    | '/docs/addons'
+    | '/docs/catalog'
+    | '/docs/components'
+    | '/docs/'
     | '/projects/$projectId'
     | '/projects/'
   fileRoutesByTo: FileRoutesByTo
   to:
-    | '/design-system'
     | '/sign-in'
     | '/account'
     | '/settings'
+    | '/docs/addons'
+    | '/docs/catalog'
+    | '/docs/components'
     | '/'
+    | '/docs'
     | '/projects/$projectId'
     | '/projects'
   id:
     | '__root__'
     | '/_app'
-    | '/design-system'
+    | '/docs'
     | '/sign-in'
     | '/_app/account'
     | '/_app/projects'
     | '/_app/settings'
+    | '/docs/addons'
+    | '/docs/catalog'
+    | '/docs/components'
     | '/_app/'
+    | '/docs/'
     | '/_app/projects/$projectId'
     | '/_app/projects/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   AppRoute: typeof AppRouteWithChildren
-  DesignSystemRoute: typeof DesignSystemRoute
+  DocsRoute: typeof DocsRouteWithChildren
   SignInRoute: typeof SignInRoute
 }
 
@@ -143,11 +189,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/design-system': {
-      id: '/design-system'
-      path: '/design-system'
-      fullPath: '/design-system'
-      preLoaderRoute: typeof DesignSystemRouteImport
+    '/docs': {
+      id: '/docs'
+      path: '/docs'
+      fullPath: '/docs'
+      preLoaderRoute: typeof DocsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sign-in': {
@@ -184,6 +230,34 @@ declare module '@tanstack/react-router' {
       fullPath: '/settings'
       preLoaderRoute: typeof AppSettingsRouteImport
       parentRoute: typeof AppRoute
+    }
+    '/docs/': {
+      id: '/docs/'
+      path: '/'
+      fullPath: '/docs/'
+      preLoaderRoute: typeof DocsIndexRouteImport
+      parentRoute: typeof DocsRoute
+    }
+    '/docs/addons': {
+      id: '/docs/addons'
+      path: '/addons'
+      fullPath: '/docs/addons'
+      preLoaderRoute: typeof DocsAddonsRouteImport
+      parentRoute: typeof DocsRoute
+    }
+    '/docs/catalog': {
+      id: '/docs/catalog'
+      path: '/catalog'
+      fullPath: '/docs/catalog'
+      preLoaderRoute: typeof DocsCatalogRouteImport
+      parentRoute: typeof DocsRoute
+    }
+    '/docs/components': {
+      id: '/docs/components'
+      path: '/components'
+      fullPath: '/docs/components'
+      preLoaderRoute: typeof DocsComponentsRouteImport
+      parentRoute: typeof DocsRoute
     }
     '/_app/projects/': {
       id: '/_app/projects/'
@@ -232,9 +306,25 @@ const AppRouteChildren: AppRouteChildren = {
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
 
+interface DocsRouteChildren {
+  DocsAddonsRoute: typeof DocsAddonsRoute
+  DocsCatalogRoute: typeof DocsCatalogRoute
+  DocsComponentsRoute: typeof DocsComponentsRoute
+  DocsIndexRoute: typeof DocsIndexRoute
+}
+
+const DocsRouteChildren: DocsRouteChildren = {
+  DocsAddonsRoute: DocsAddonsRoute,
+  DocsCatalogRoute: DocsCatalogRoute,
+  DocsComponentsRoute: DocsComponentsRoute,
+  DocsIndexRoute: DocsIndexRoute,
+}
+
+const DocsRouteWithChildren = DocsRoute._addFileChildren(DocsRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   AppRoute: AppRouteWithChildren,
-  DesignSystemRoute: DesignSystemRoute,
+  DocsRoute: DocsRouteWithChildren,
   SignInRoute: SignInRoute,
 }
 export const routeTree = rootRouteImport

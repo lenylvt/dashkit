@@ -1,8 +1,11 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { beforeAll, describe, expect, test } from "vite-plus/test";
 
 import { buildRegistry } from "./build-registry";
 import { REGISTRY_SOURCES } from "./registry-sources";
 import { registrySchema } from "./schema";
+import { SITE_CATALOG_PATH, siteCatalogOf } from "./site-catalog";
 import type { Registry } from "./schema";
 
 let registry: Registry;
@@ -80,5 +83,11 @@ describe("the registry built from apps/www", () => {
 
     expect(paths).toContain("src/shared/[resources].ts");
     expect(item("resource").files.every(({ content }) => !/project/i.test(content))).toBe(true);
+  });
+
+  test("matches the catalog the site shows (vp run registry writes it)", () => {
+    const committed = readFileSync(join(REGISTRY_SOURCES.www, SITE_CATALOG_PATH), "utf8");
+
+    expect(committed).toBe(siteCatalogOf(registry));
   });
 });

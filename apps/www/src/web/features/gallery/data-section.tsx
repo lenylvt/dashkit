@@ -54,7 +54,7 @@ export function DataSection() {
                   </span>
                 }
                 title={
-                  <List.RowLink to="/design-system" hash="data">
+                  <List.RowLink to="/docs/components" hash="data">
                     {page.name}
                   </List.RowLink>
                 }

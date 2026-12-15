@@ -93,8 +93,8 @@ const SIZES = [
 
 /** The pages table in every state; the sort lives in the URL, so reload keeps it. */
 export function PagesTableDemo() {
-  const search = useSearch({ from: "/design-system" });
-  const navigate = useNavigate({ from: "/design-system" });
+  const search = useSearch({ from: "/docs/components" });
+  const navigate = useNavigate({ from: "/docs/components" });
   const toast = useToast();
   const [state, setState] = useState<(typeof STATUSES)[number]["value"]>("ready");
   const [size, setSize] = useState<(typeof SIZES)[number]["value"]>("few");

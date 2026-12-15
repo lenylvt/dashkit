@@ -24,9 +24,8 @@ export const PROJECT_FILES = [
 export const SITE_ONLY = [
   "migrations/**",
   "src/web/features/site/**",
-  "src/web/routes/(site)/**",
+  "src/web/routes/docs*.tsx",
   "src/web/features/gallery/**",
-  "src/web/routes/design-system.tsx",
   // The site's overview shows the projects; a new project gets the template's welcome page.
   "src/web/features/overview/**",
   "src/web/routes/_app/index.tsx",
