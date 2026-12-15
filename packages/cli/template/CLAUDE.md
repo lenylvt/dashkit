@@ -46,7 +46,7 @@ load the skill on the right with the Skill tool and follow it; if two fit, the f
 | Small details: radii, optical alignment, shadows, tabular numbers, icon swaps | `make-interfaces-feel-better` |
 | Build a named transition / tune existing motion / UI an agent generates | `transitions-dev` / `transitions-polish` / `transitions-ui-generation` |
 | A loading or AI effect (thinking orbs, border beam, liquid metal…) | `libraries-dev` |
-| Every width from phone to desktop | `viewport-audit` |
+| Every width from phone to desktop / what was built as a clickable flow of real screenshots (Python 3.10+) | `viewport-audit` / `ui-journey-review` |
 | One component under every scenario / all its states / several versions | `break` / `state-machine` / `variant` |
 | How a site or an effect was built | `explain-interface` |
 | Prose for people: README, docs, emails, release notes | `deslop` |

@@ -47,7 +47,8 @@ working here. The roadmap and its status: `PLAN.md`.
 - Skills shipped in the template are free to redistribute, each with its license file: `transitions-*`
   (transitions.dev), `make-interfaces-feel-better`, jakubkrehel/skills (`better-*`, `afk`, `break`… MIT),
   `deslop` (stephenturner/skill-deslop, MIT), `libraries-dev`, `wish` (max-pantom/wish-kit, MIT: Claude files
-  only, its lock check wired into our commit-msg hook and CI), plus our `dashkit`. Never ship
+  only, its lock check wired into our commit-msg hook and CI), `ui-journey-review` (BIAsia, MIT, without its
+  `agents/`), plus our `dashkit`. Never ship
   `better-design-system`, `setup-design-system` or the Interfaces skills: they are paid and licensed.
 - The template's `.claude/rules/` carries the owner's web rules in full (people who install DashKit lack the
   owner's global CLAUDE.md), adapted to DashKit's paths and components; check a name exists before citing it.

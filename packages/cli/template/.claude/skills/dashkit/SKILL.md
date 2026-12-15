@@ -84,3 +84,8 @@ typed from it. Never edit `features.gen.ts` or `route-tree.gen.ts`.
 A missing piece goes into the system once: the component in `primitives/` or `molecules/` with closed-set
 props, its `INDEX.md` line, then use it. A new color or size is a token in `foundations/tokens.css`, in light and
 dark. Lint enforces tokens, layers, wrapped libraries and the index.
+
+Compound parts (`Card.Root`, `Tabs.Tab`) are exported as one object, so editing such a file reloads the page
+instead of hot-swapping the component: expected, not a bug. A per-device choice is a `createStoredPreference`;
+read it through a hook-named alias (`const useAccent = accent.use`), since the React Compiler takes `x.use()` for
+React's `use()`. Never touch `localStorage` directly: `safeStorage` survives private mode.
