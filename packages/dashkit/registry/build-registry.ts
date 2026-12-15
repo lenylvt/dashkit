@@ -253,18 +253,21 @@ export function buildRegistry(sources: RegistrySources): Registry {
     const dependencies: Record<string, string> = {};
     const devDependencies: Record<string, string> = {};
     const addPackage = (packageName: string, from: string) => {
-      const entry = packageEntry(packageName);
-      if (entry === undefined) {
-        errors.push(`${from} imports ${packageName}, which apps/www/package.json does not list`);
-        return;
-      }
-      (entry.isDev ? devDependencies : dependencies)[packageName] = entry.version;
       // A package that ships no types needs its DefinitelyTyped twin, or the project fails tsc.
       const typesName = `@types/${packageName.startsWith("@") ? packageName.slice(1).replace("/", "__") : packageName}`;
       const types = packageEntry(typesName);
       if (types !== undefined) {
         devDependencies[typesName] = types.version;
       }
+      const entry = packageEntry(packageName);
+      if (entry === undefined) {
+        // Types with no runtime package (geojson, topojson-specification) are imported by their own name.
+        if (types === undefined) {
+          errors.push(`${from} imports ${packageName}, which apps/www/package.json does not list`);
+        }
+        return;
+      }
+      (entry.isDev ? devDependencies : dependencies)[packageName] = entry.version;
     };
     for (const path of itemFiles) {
       for (const target of localImports(path)) {
