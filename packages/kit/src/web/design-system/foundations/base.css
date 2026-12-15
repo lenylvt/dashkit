@@ -1,0 +1,44 @@
+/* The page itself: theme switch, root type, selection and the focus ring every control shares. */
+/* One way to switch themes: the .dark class that applySystemTheme() sets, never prefers-color-scheme in CSS. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  html {
+    color-scheme: light;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    -webkit-tap-highlight-color: transparent;
+    /* No rubber-band bounce past the edges: the frame stays still, only content scrolls. */
+    overscroll-behavior: none;
+  }
+  html.dark {
+    color-scheme: dark;
+  }
+  body {
+    background-color: var(--color-page);
+    color: var(--color-primary-foreground);
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    /* No faux bold or italic: only the weights we load render. */
+    font-synthesis: none;
+  }
+  ::selection {
+    background-color: var(--color-accent-subtle);
+    color: var(--color-primary-foreground);
+  }
+  :focus-visible {
+    outline: --spacing(0.5) solid var(--color-accent-solid);
+    outline-offset: --spacing(0.5);
+  }
+  /* Theme switches change every color at once: no transition fades them one by one. */
+  html[data-theme-switching] *,
+  html[data-theme-switching] *::before,
+  html[data-theme-switching] *::after {
+    transition: none !important;
+  }
+  /* Search fields have their own clear button (Input's onClear); the browser's would be a second. */
+  input[type="search"]::-webkit-search-cancel-button {
+    appearance: none;
+  }
+}
