@@ -3,7 +3,10 @@ import type { ReactNode } from "react";
 import { PageHeader } from "@/web/design-system/molecules/page-header";
 import { Breadcrumb } from "@/web/design-system/primitives/breadcrumb";
 
+import { ChartsFinanceSection } from "./charts-finance-section";
+import { ChartsFlowSection } from "./charts-flow-section";
 import { ChartsSection } from "./charts-section";
+import { ChartsShapeSection } from "./charts-shape-section";
 import { ContentSection } from "./content-section";
 import { ControlsSection } from "./controls-section";
 import { DataSection } from "./data-section";
@@ -21,6 +24,9 @@ const SECTION_CONTENT: Record<(typeof GALLERY_SECTIONS)[number]["id"], ReactNode
   content: <ContentSection />,
   data: <DataSection />,
   charts: <ChartsSection />,
+  "finance-charts": <ChartsFinanceSection />,
+  "shape-charts": <ChartsShapeSection />,
+  "flow-charts": <ChartsFlowSection />,
   patterns: <PatternsSection />,
 };
 

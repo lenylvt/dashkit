@@ -151,10 +151,15 @@ export default defineConfig({
       },
       // Charts are vendored from bklit-ui (MIT, see charts/LICENSE) and kept close to upstream so its
       // fixes can be merged: their d3 and SVG code narrows with casts and loose equality, which tsc
-      // strict still checks. The design-system rules stay on, so their look is ours.
+      // strict still checks. Its hand-memoized effects (a mount flag before a portal, a camera reset on resize)
+      // trip the React Compiler's checks, so the compiler skips those components rather than us rewriting them.
+      // The design-system rules stay on, so their look is ours.
       {
         files: [`${DESIGN_SYSTEM}/charts/**`],
         rules: {
+          "react/set-state-in-effect": "off",
+          "react/immutability": "off",
+          "react/preserve-manual-memoization": "off",
           "typescript/consistent-type-assertions": "off",
           "typescript/no-unsafe-type-assertion": "off",
           "typescript/no-unsafe-return": "off",

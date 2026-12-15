@@ -238,7 +238,7 @@ export const ADDONS: Record<string, AddonManifest> = {
   charts: {
     title: "Charts",
     description:
-      "bklit's charts (MIT) on the design system: line, area, bar, donut, rings, funnel and sparklines with grid, axes, hover tooltip and legend, five colour-blind-checked series colours in light and dark, and ChartFrame's table view beside every chart.",
+      "bklit's charts (MIT) on the design system: line, area, bar, donut, rings, funnel, sparklines, candlestick, live line, profit and loss, particle line, composed, waterfall, box plot, scatter, heatmap, radar, radial, gauge, sunburst, sankey, gantt and choropleth, with grid, axes, hover tooltip and legend, five colour-blind-checked series colours in light and dark, and ChartFrame's table view beside every chart.",
     files: ["src/web/design-system/charts/**"],
     notes:
       "charts: compose a chart from src/web/design-system/charts (see the Charts section of INDEX.md), always inside a ChartFrame with the same rows for its table view; series take var(--chart-1) to var(--chart-5) in order, and two or more get a ChartLegend. Name tooltip rows with ChartTooltip rows={(point) => [...]}.",

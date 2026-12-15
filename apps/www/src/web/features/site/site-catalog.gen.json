@@ -264,7 +264,7 @@
       "name": "charts",
       "kind": "addon",
       "title": "Charts",
-      "description": "bklit's charts (MIT) on the design system: line, area, bar, donut, rings, funnel and sparklines with grid, axes, hover tooltip and legend, five colour-blind-checked series colours in light and dark, and ChartFrame's table view beside every chart.",
+      "description": "bklit's charts (MIT) on the design system: line, area, bar, donut, rings, funnel, sparklines, candlestick, live line, profit and loss, particle line, composed, waterfall, box plot, scatter, heatmap, radar, radial, gauge, sunburst, sankey, gantt and choropleth, with grid, axes, hover tooltip and legend, five colour-blind-checked series colours in light and dark, and ChartFrame's table view beside every chart.",
       "needs": [
         "format-date",
         "segmented-control"
@@ -275,13 +275,15 @@
         "react",
         "d3-scale",
         "react-dom",
+        "d3-array",
         "@base-ui/react",
-        "d3-array"
+        "d3-geo",
+        "d3-sankey"
       ],
       "bindings": [],
       "secrets": [],
       "events": [],
-      "files": 124
+      "files": 246
     },
     {
       "name": "checkbox",

@@ -24,6 +24,11 @@ type ChartFrameProps = {
   rows: ReadonlyArray<Record<string, unknown>>;
   /** The chart, and its legend when it has two series or more. */
   children: ReactNode;
+  /**
+   * "wide" keeps the chart at least 480px wide and scrolls it sideways in narrow cards, for charts whose labels
+   * would collide (sankey, waterfall). Default "fit": the chart takes the card's width.
+   */
+  minWidth?: "fit" | "wide";
   className?: string;
 };
 
@@ -47,6 +52,7 @@ export function ChartFrame({
   columns,
   rows,
   children,
+  minWidth = "fit",
   className,
 }: ChartFrameProps) {
   const [view, setView] = useState<ChartView>("chart");
@@ -70,9 +76,19 @@ export function ChartFrame({
               onValueChange={setView}
             />
           </div>
-          {view === "chart" ? (
-            children
-          ) : (
+          {view === "chart" && minWidth === "wide" ? (
+            // Focusable, so keyboard users can scroll it; named, so the region says what it holds.
+            <div
+              aria-label={`${title} chart`}
+              className="overflow-x-auto"
+              role="region"
+              tabIndex={0}
+            >
+              <div className="min-w-120">{children}</div>
+            </div>
+          ) : null}
+          {view === "chart" && minWidth === "fit" ? children : null}
+          {view === "table" ? (
             <table className="w-full text-body tabular-nums">
               <caption className="sr-only">{title}</caption>
               <thead>
@@ -115,7 +131,7 @@ export function ChartFrame({
                 ))}
               </tbody>
             </table>
-          )}
+          ) : null}
         </div>
       </Card.Panel>
     </Card.Root>

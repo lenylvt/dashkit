@@ -113,6 +113,19 @@
     --chart-segment-line: var(--gray-8);
     --chart-brush-border: var(--sky-edge);
     --chart-tooltip-background: var(--color-surface);
+    /* Gains and losses (waterfall, candlestick, profit and loss): fixed status hues, always beside a label or sign. */
+    --chart-positive: oklch(0.647 0.209 144);
+    --chart-negative: oklch(0.596 0.197 25);
+    /* Sankey flows: quiet at rest, the hovered path in the first series colour. */
+    --chart-link: var(--gray-6);
+    --chart-link-active: var(--chart-1);
+    /* One-hue sequential ramp (heatmap): light to dark, the lightest receding toward the surface. */
+    --chart-scale-01: oklch(0.907 0.043 252);
+    --chart-scale-02: oklch(0.771 0.101 251);
+    --chart-scale-03: oklch(0.636 0.168 254);
+    --chart-scale-04: oklch(0.55 0.162 256);
+    --chart-scale-05: oklch(0.42 0.138 257);
+    --chart-scale-pattern-color: var(--overlay-selected);
   }
 
   /* A separate dark palette, not an inversion of the light one. */
@@ -158,6 +171,13 @@
     --outline-image: oklch(1 0 0 / 0.08);
 
     /* Chart slots stepped for the dark surface, every one at 3:1 or more. */
+    --chart-link: var(--gray-7);
+    /* The ramp runs the other way on dark: low values sink into the surface, high ones light up. */
+    --chart-scale-01: oklch(0.37 0.121 258);
+    --chart-scale-02: oklch(0.511 0.158 256);
+    --chart-scale-03: oklch(0.592 0.171 255);
+    --chart-scale-04: oklch(0.681 0.142 252);
+    --chart-scale-05: oklch(0.819 0.081 251);
     --chart-1: oklch(0.636 0.168 254);
     --chart-2: oklch(0.661 0.177 44);
     --chart-3: oklch(0.652 0.126 173);

@@ -688,7 +688,7 @@ function TooltipBoxInner({
   // Internal classes only (no caller className): no tailwind-merge needed.
   const panelClassName = `${TOOLTIP_PANEL_CLASS_NAME}${
     panelStyle?.backgroundColor === undefined && backgroundColor === chartCssVars.tooltipBackground
-      ? " bg-chart-tooltip-background"
+      ? " bg-surface"
       : ""
   }${panelStyle?.backdropFilter === undefined ? " backdrop-blur-md" : ""}`;
   const panelStyleResolved = {

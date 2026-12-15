@@ -1,5 +1,3 @@
-import { z } from "zod";
-
 import { AreaChart } from "@/web/design-system/charts/area-chart";
 import { Area } from "@/web/design-system/charts/area";
 import { Bar } from "@/web/design-system/charts/bar";
@@ -20,6 +18,8 @@ import { RingChart } from "@/web/design-system/charts/ring-chart";
 import { AreaSparkline, BarSparkline, LineSparkline } from "@/web/design-system/charts/sparkline";
 import { ChartTooltip } from "@/web/design-system/charts/tooltip/chart-tooltip";
 import { XAxis } from "@/web/design-system/charts/x-axis";
+
+import { readChartNumber } from "./read-chart-number";
 
 const SERIES_COLORS = ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)", "var(--chart-4)"];
 
@@ -70,10 +70,6 @@ const FUNNEL = [
   { label: "Paying", value: 840 },
 ];
 
-// A tooltip hands back the hovered row untyped: read the one number it shows.
-const numberIn = (point: unknown, key: string) =>
-  z.object({ [key]: z.number() }).safeParse(point).data?.[key] ?? 0;
-
 const DAILY = Array.from({ length: 24 }, (_, day) => ({
   day: day + 1,
   value: Math.round(4200 + 40 * day + Math.sin(day * 0.7) * 500),
@@ -105,7 +101,11 @@ export function ChartsSection() {
           <XAxis />
           <ChartTooltip
             rows={(point) => [
-              { color: "var(--chart-1)", label: "Readers", value: numberIn(point, "readers") },
+              {
+                color: "var(--chart-1)",
+                label: "Readers",
+                value: readChartNumber(point, "readers"),
+              },
             ]}
           />
         </LineChart>
@@ -125,7 +125,11 @@ export function ChartsSection() {
           <XAxis />
           <ChartTooltip
             rows={(point) => [
-              { color: "var(--chart-1)", label: "Sign-ups", value: numberIn(point, "signups") },
+              {
+                color: "var(--chart-1)",
+                label: "Sign-ups",
+                value: readChartNumber(point, "signups"),
+              },
             ]}
           />
         </AreaChart>
@@ -148,8 +152,16 @@ export function ChartsSection() {
             <BarXAxis />
             <ChartTooltip
               rows={(point) => [
-                { color: "var(--chart-1)", label: "Revenue", value: numberIn(point, "revenue") },
-                { color: "var(--chart-2)", label: "Profit", value: numberIn(point, "profit") },
+                {
+                  color: "var(--chart-1)",
+                  label: "Revenue",
+                  value: readChartNumber(point, "revenue"),
+                },
+                {
+                  color: "var(--chart-2)",
+                  label: "Profit",
+                  value: readChartNumber(point, "profit"),
+                },
               ]}
             />
           </BarChart>

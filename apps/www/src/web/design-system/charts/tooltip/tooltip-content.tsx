@@ -74,8 +74,8 @@ export function TooltipContent({ title, rows, children }: TooltipContentProps) {
             <div
               className={
                 rows.length > 0
-                  ? "mt-2 transition-opacity duration-200 ease-out"
-                  : "transition-opacity duration-200 ease-out"
+                  ? "mt-2 transition-opacity duration-(--duration-fast) ease-out"
+                  : "transition-opacity duration-(--duration-fast) ease-out"
               }
             >
               {children}

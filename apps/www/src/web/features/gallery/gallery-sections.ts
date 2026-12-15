@@ -7,5 +7,8 @@ export const GALLERY_SECTIONS = [
   { id: "content", title: "Content" },
   { id: "data", title: "Data" },
   { id: "charts", title: "Charts" },
+  { id: "finance-charts", title: "Finance charts" },
+  { id: "shape-charts", title: "Distributions and cycles" },
+  { id: "flow-charts", title: "Flows, plans and maps" },
   { id: "patterns", title: "Patterns" },
 ] as const;
