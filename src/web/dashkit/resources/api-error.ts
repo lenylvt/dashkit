@@ -15,7 +15,8 @@ export class ApiError extends Error {
 }
 
 /** Turns a failed response into an ApiError, whatever its body holds. */
-export async function toApiError(response: Response) {
+// Takes any response with a status and a body: a fetch Response or a Hono client one.
+export async function toApiError<Body>(response: { status: number; json: () => Promise<Body> }) {
   const body: unknown = await response.json().catch(() => null);
   const parsed = errorBodySchema.safeParse(body);
   return new ApiError(

@@ -9,10 +9,12 @@ type SubmitButtonProps = {
   children: string;
   /** Shown while the request runs: "Signing in…". */
   pendingLabel: string;
+  /** full under a form's fields; fit in a Dialog.Footer beside Cancel. */
+  width?: "full" | "fit";
 };
 
 /** The form's primary action: enabled until the request starts, then shows its progress in place. */
-export function SubmitButton({ children, pendingLabel }: SubmitButtonProps) {
+export function SubmitButton({ children, pendingLabel, width = "full" }: SubmitButtonProps) {
   const form = useFormContext();
   const isSubmitting = useStore(form.store, (state) => state.isSubmitting);
 
@@ -22,7 +24,7 @@ export function SubmitButton({ children, pendingLabel }: SubmitButtonProps) {
       variant="primary"
       status={isSubmitting ? "pending" : "idle"}
       pendingLabel={pendingLabel}
-      className="w-full"
+      className={width === "full" ? "w-full" : undefined}
     >
       {children}
     </Button>

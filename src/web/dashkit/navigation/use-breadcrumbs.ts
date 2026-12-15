@@ -1,13 +1,15 @@
 import { useMatches } from "@tanstack/react-router";
 import type { MakeRouteMatchUnion } from "@tanstack/react-router";
 
+import { ownTitle } from "./page-title";
+
 type Crumb = { title: string; path: string };
 
-// A route's own head title is set from its data ("Invoice 1042"); it beats the generic staticData one.
+// A record route's head title comes from its data ("Invoice 1042 · DashKit"); it beats staticData's.
 function headTitle(meta: MakeRouteMatchUnion["meta"]) {
   for (const entry of meta ?? []) {
     if (entry && "title" in entry && typeof entry.title === "string") {
-      return entry.title;
+      return ownTitle(entry.title);
     }
   }
   return undefined;
