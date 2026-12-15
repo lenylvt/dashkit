@@ -1,3 +1,4 @@
 # Local secrets for `vp dev`. Copy to .dev.vars (gitignored) and fill in.
-# Production: vpx cf workers secrets update <NAME> --worker <project>
-# BETTER_AUTH_SECRET=
+# Production: vpx cf workers secrets update <NAME> --worker dashkit
+# Any 32+ random bytes: openssl rand -base64 32
+BETTER_AUTH_SECRET=

@@ -1,4 +1,4 @@
-import { defineConfig } from "cf/config";
+import { bindings, defineConfig } from "cf/config";
 
 import * as entrypoint from "./src/api/index.ts" with { type: "cf-worker" };
 
@@ -12,6 +12,14 @@ export default defineConfig({
     compatibilityDate: "2026-11-01",
     compatibilityFlags: ["nodejs_compat"],
     observability: { enabled: true },
+    env: {
+      // Created on the first deploy under this name; local dev keeps its own copy in .cloudflare/.
+      DB: bindings.d1({ name: "dashkit-db" }),
+      // Signs sessions: 32+ random bytes (openssl rand -base64 32). Local: .dev.vars.
+      BETTER_AUTH_SECRET: bindings.secret(),
+      // Writes per person or address: 60 a minute stops a runaway script, not a person.
+      API_RATE_LIMIT: bindings.rateLimit({ namespace: "1001", simple: { limit: 60, period: 60 } }),
+    },
     assets: {
       notFoundHandling: "single-page-application",
       // Only /api reaches the Worker; every other path is the React app.

@@ -10,7 +10,9 @@
     "preview": "vp preview",
     "prepare": "vp config",
     "cf-typegen": "cf workers types",
-    "deploy": "vp build && cf deploy --prebuilt"
+    "deploy": "vp build && cf deploy --prebuilt",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate:local": "vpx ./scripts/db-migrate-local.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
