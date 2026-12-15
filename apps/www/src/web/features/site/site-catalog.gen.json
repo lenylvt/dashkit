@@ -16,6 +16,29 @@
       "files": 1
     },
     {
+      "name": "ai",
+      "kind": "addon",
+      "title": "AI",
+      "description": "Workers AI through AI Gateway: POST /api/ai/chat streams the assistant's answer as plain text, and useAiChat() shows it as it is written, with stop and retry. Signed-in and rate-limited; one constant picks the model.",
+      "needs": [
+        "auth",
+        "db",
+        "rate-limit"
+      ],
+      "packages": [
+        "hono",
+        "zod",
+        "react"
+      ],
+      "bindings": [
+        "AI",
+        "AI_GATEWAY"
+      ],
+      "secrets": [],
+      "events": [],
+      "files": 7
+    },
+    {
       "name": "alert-dialog",
       "kind": "component",
       "title": "AlertDialog",
@@ -29,6 +52,22 @@
       "secrets": [],
       "events": [],
       "files": 1
+    },
+    {
+      "name": "analytics",
+      "kind": "addon",
+      "title": "Analytics",
+      "description": "Workers Analytics Engine: track(env, { name, who, value }) records a product event and recordRequests times each request by route, without blocking the response. Query both with SQL.",
+      "needs": [],
+      "packages": [
+        "hono"
+      ],
+      "bindings": [
+        "EVENTS"
+      ],
+      "secrets": [],
+      "events": [],
+      "files": 2
     },
     {
       "name": "auth",
@@ -135,6 +174,28 @@
       "secrets": [],
       "events": [],
       "files": 1
+    },
+    {
+      "name": "bot-protection",
+      "kind": "addon",
+      "title": "Bot protection",
+      "description": "Cloudflare Turnstile: the Turnstile component proves a person is behind a public form without a puzzle, requireTurnstile checks the proof on the server. Starts on Cloudflare's test keys.",
+      "needs": [
+        "turnstile"
+      ],
+      "packages": [
+        "hono",
+        "zod",
+        "@tanstack/react-query"
+      ],
+      "bindings": [
+        "TURNSTILE_SITE_KEY"
+      ],
+      "secrets": [
+        "TURNSTILE_SECRET_KEY"
+      ],
+      "events": [],
+      "files": 5
     },
     {
       "name": "button",
@@ -955,6 +1016,27 @@
       "files": 1
     },
     {
+      "name": "semantic-search",
+      "kind": "addon",
+      "title": "Semantic search",
+      "description": "Vectorize with Workers AI embeddings: indexDocuments() stores text by meaning, GET /api/semantic-search?q= finds the closest documents with a score. Signed-in.",
+      "needs": [
+        "ai",
+        "auth",
+        "db"
+      ],
+      "packages": [
+        "hono",
+        "zod"
+      ],
+      "bindings": [
+        "VECTORS"
+      ],
+      "secrets": [],
+      "events": [],
+      "files": 4
+    },
+    {
       "name": "separator",
       "kind": "component",
       "title": "Separator",
@@ -1175,6 +1257,20 @@
       "files": 1
     },
     {
+      "name": "turnstile",
+      "kind": "component",
+      "title": "Turnstile",
+      "description": "Cloudflare's bot check on a public form (sign-up, contact); invisible unless Cloudflare needs a click (`appearance` interaction-only | always), follows the theme, hands `onToken` the proof the server checks.",
+      "needs": [],
+      "packages": [
+        "react"
+      ],
+      "bindings": [],
+      "secrets": [],
+      "events": [],
+      "files": 1
+    },
+    {
       "name": "use-clipboard",
       "kind": "hook",
       "title": "useClipboard",
@@ -1244,6 +1340,22 @@
       "secrets": [],
       "events": [],
       "files": 1
+    },
+    {
+      "name": "version",
+      "kind": "addon",
+      "title": "Version",
+      "description": "Version Metadata: GET /api/version says which deploy answers (id, tag, upload time), for support and for a reload prompt after a release.",
+      "needs": [],
+      "packages": [
+        "hono"
+      ],
+      "bindings": [
+        "VERSION"
+      ],
+      "secrets": [],
+      "events": [],
+      "files": 2
     },
     {
       "name": "virtual-rows",

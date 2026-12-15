@@ -37,6 +37,22 @@ export default defineConfig({
       API_RATE_LIMIT: bindings.rateLimit({ namespace: "1001", simple: { limit: 60, period: 60 } }),
       // Background jobs (src/api/jobs): enqueue(env.JOBS, "send-mail", …) returns at once.
       JOBS: bindings.queue({ name: "dashkit-jobs" }),
+      // Workers AI: models run on Cloudflare's GPUs, also during vp dev (signed in with vpx cf).
+      AI: bindings.ai(),
+      // AI Gateway in front of every model call: logs, caching, cost. "default" is created on use.
+      AI_GATEWAY: bindings.text("default"),
+      // Semantic search: create once with vpx cf vectorize create --name dashkit-vectors
+      // --index-config-preset @cf/baai/bge-base-en-v1.5. Runs on Cloudflare during vp dev too.
+      VECTORS: bindings.vectorize({ name: "dashkit-vectors" }),
+      // Product events and request timings (src/api/lib/analytics.ts), queried with SQL.
+      EVENTS: bindings.analyticsEngineDataset({ name: "dashkit-events" }),
+      // Turnstile's public key (GET /api/turnstile). This one is Cloudflare's test key that always
+      // passes: put your widget's key here before going live (dashboard → Turnstile).
+      TURNSTILE_SITE_KEY: bindings.text("1x00000000000000000000AA"),
+      // The widget's secret, checked by requireTurnstile. Local: Cloudflare's always-pass test secret.
+      TURNSTILE_SECRET_KEY: bindings.secret(),
+      // Which deploy answers: id, tag and upload time (GET /api/version).
+      VERSION: bindings.versionMetadata(),
     },
     // What invokes the Worker besides HTTP: queue consumers, cron schedules, inbound mail.
     triggers: [

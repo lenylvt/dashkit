@@ -123,6 +123,8 @@ type AddonManifest = {
   /** Secrets for .dev.vars, by name: their comment is read from apps/www's .dev.vars.example. */
   env?: ReadonlyArray<string>;
   scripts?: Record<string, string>;
+  /** Local values for its secrets in .dev.vars, such as a provider's test key. */
+  localEnv?: Record<string, string>;
   /** Packages no file imports but the add-on needs (a CLI it runs). */
   tooling?: ReadonlyArray<string>;
   replaces?: ReadonlyArray<string>;
@@ -167,6 +169,70 @@ export const ADDONS: Record<string, AddonManifest> = {
     exports: ["WelcomeWorkflow"],
     notes:
       'workflows: a workflow is a class in src/api/classes/<name>-workflow.ts declared under exports in cloudflare.config.ts ({ type: "workflow", name }); reach it with workerExports(c.executionCtx).<Class>. Start the welcome series with startWelcome() after an account is created.',
+  },
+  ai: {
+    title: "AI",
+    description:
+      "Workers AI through AI Gateway: POST /api/ai/chat streams the assistant's answer as plain text, and useAiChat() shows it as it is written, with stop and retry. Signed-in and rate-limited; one constant picks the model.",
+    files: [
+      "src/shared/ai.ts",
+      "src/api/lib/ai.ts",
+      "src/api/lib/ai.test.ts",
+      "src/api/features/ai/**",
+      "src/web/features/ai/**",
+    ],
+    bindings: ["AI", "AI_GATEWAY"],
+    notes:
+      "ai: change the model in CHAT_MODEL (src/api/lib/ai.ts); every call goes through AI Gateway (AI_GATEWAY). Workers AI runs on Cloudflare even in vp dev, so sign in with vpx cf auth login first.",
+  },
+  "semantic-search": {
+    title: "Semantic search",
+    description:
+      "Vectorize with Workers AI embeddings: indexDocuments() stores text by meaning, GET /api/semantic-search?q= finds the closest documents with a score. Signed-in.",
+    files: [
+      "src/shared/semantic-search.ts",
+      "src/api/lib/semantic-search.ts",
+      "src/api/features/semantic-search/**",
+    ],
+    items: ["ai"],
+    bindings: ["VECTORS"],
+    notes:
+      "semantic-search: create the index once with vpx cf vectorize create --name <project>-vectors --index-config-preset @cf/baai/bge-base-en-v1.5; call indexDocuments(env, [{ id, text, title }]) after a write and removeDocuments(env, ids) after a delete.",
+  },
+  analytics: {
+    title: "Analytics",
+    description:
+      "Workers Analytics Engine: track(env, { name, who, value }) records a product event and recordRequests times each request by route, without blocking the response. Query both with SQL.",
+    files: ["src/api/lib/analytics.ts", "src/api/lib/analytics.test.ts"],
+    bindings: ["EVENTS"],
+    notes:
+      'analytics: track(c.env, { name: "invoice.sent", who: user.id }) after an action; .use(recordRequests) on a feature\'s routes to time them. Query in the dashboard (Workers → Analytics Engine) with SQL.',
+  },
+  version: {
+    title: "Version",
+    description:
+      "Version Metadata: GET /api/version says which deploy answers (id, tag, upload time), for support and for a reload prompt after a release.",
+    files: ["src/api/features/version/**"],
+    bindings: ["VERSION"],
+    notes:
+      "version: GET /api/version returns { id, tag, deployedAt }; tag a deploy with vpx cf deploy --tag to see it there.",
+  },
+  "bot-protection": {
+    title: "Bot protection",
+    description:
+      "Cloudflare Turnstile: the Turnstile component proves a person is behind a public form without a puzzle, requireTurnstile checks the proof on the server. Starts on Cloudflare's test keys.",
+    files: [
+      "src/api/lib/turnstile.ts",
+      "src/api/lib/turnstile.test.ts",
+      "src/api/features/turnstile/**",
+      "src/web/features/turnstile/**",
+    ],
+    items: ["turnstile"],
+    bindings: ["TURNSTILE_SITE_KEY", "TURNSTILE_SECRET_KEY"],
+    env: ["TURNSTILE_SECRET_KEY"],
+    localEnv: { TURNSTILE_SECRET_KEY: "1x0000000000000000000000000000000AA" },
+    notes:
+      "bot-protection: put <Turnstile siteKey={useTurnstileSiteKey()} onToken={…} /> in a public form and send the token as the cf-turnstile-response header; add .use(requireTurnstile) to its route. Before going live, set TURNSTILE_SITE_KEY in cloudflare.config.ts and the secret with vpx cf workers secrets update.",
   },
   cron: {
     title: "Scheduled tasks",

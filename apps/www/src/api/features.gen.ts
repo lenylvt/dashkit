@@ -3,11 +3,15 @@
 import { Hono } from "hono";
 
 import type { AppEnv } from "./lib/app-env";
+import { routes as ai } from "./features/ai/routes";
 import { routes as auth } from "./features/auth/routes";
 import { routes as files } from "./features/files/routes";
 import { routes as projects } from "./features/projects/routes";
 import { routes as realtime } from "./features/realtime/routes";
+import { routes as semanticSearch } from "./features/semantic-search/routes";
 import { routes as setup } from "./features/setup/routes";
+import { routes as turnstile } from "./features/turnstile/routes";
+import { routes as version } from "./features/version/routes";
 import { routes as workflows } from "./features/workflows/routes";
 
-export const features = new Hono<AppEnv>().route("/auth", auth).route("/files", files).route("/projects", projects).route("/realtime", realtime).route("/setup", setup).route("/workflows", workflows);
+export const features = new Hono<AppEnv>().route("/ai", ai).route("/auth", auth).route("/files", files).route("/projects", projects).route("/realtime", realtime).route("/semantic-search", semanticSearch).route("/setup", setup).route("/turnstile", turnstile).route("/version", version).route("/workflows", workflows);
