@@ -4,11 +4,14 @@ import { Miniflare, convertV4MiniflareOptions } from "miniflare";
 
 import app from "../index";
 
+/** Bindings a feature's tests add, named as in cloudflare.config.ts: `{ r2Buckets: ["FILES"] }`. */
+type ExtraBindings = { r2Buckets?: Array<string>; kvNamespaces?: Array<string> };
+
 /**
  * A real D1 database and rate limiter, run by workerd, with the migrations applied: tests call the
  * Hono app with them, so every query is the one production runs. Dispose it after the file.
  */
-export async function createTestEnv() {
+export async function createTestEnv(extra: ExtraBindings = {}) {
   // The v4 option names map one to one onto the Worker's bindings in cloudflare.config.ts.
   const miniflare = new Miniflare(
     convertV4MiniflareOptions({
@@ -18,6 +21,7 @@ export async function createTestEnv() {
       d1Databases: ["DB"],
       ratelimits: { API_RATE_LIMIT: { namespace_id: "1001", simple: { limit: 60, period: 60 } } },
       email: { send_email: [{ name: "EMAIL" }] },
+      ...extra,
       bindings: {
         APP_NAME: "DashKit",
         MAIL_FROM: "no-reply@example.com",
@@ -33,7 +37,7 @@ export async function createTestEnv() {
   const request = (path: string, init: RequestInit & { cookie?: string } = {}) => {
     const headers = new Headers(init.headers);
     headers.set("origin", "http://localhost");
-    if (init.body !== undefined) {
+    if (typeof init.body === "string") {
       headers.set("content-type", "application/json");
     }
     if (init.cookie !== undefined) {

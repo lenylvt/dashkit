@@ -27,6 +27,10 @@ export default defineConfig({
       EMAIL: bindings.sendEmail(),
       // The address mail comes from, on a domain onboarded to Email Service.
       MAIL_FROM: bindings.text("no-reply@dashkit.dev"),
+      // Values that are costly to load and may be a little stale (src/api/lib/cache.ts).
+      CACHE: bindings.kv(),
+      // Uploaded files, private to the workspace (src/api/features/files). S3-compatible.
+      FILES: bindings.r2({ name: "dashkit-files" }),
       // Writes per person or address: 60 a minute stops a runaway script, not a person.
       API_RATE_LIMIT: bindings.rateLimit({ namespace: "1001", simple: { limit: 60, period: 60 } }),
     },
