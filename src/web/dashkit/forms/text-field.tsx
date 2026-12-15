@@ -1,10 +1,8 @@
-import { useStore } from "@tanstack/react-form";
-
 import { Field } from "@/web/design-system/primitives/field";
 import { Input } from "@/web/design-system/primitives/input";
 
-import { firstErrorMessage } from "./field-error";
 import { useFieldContext } from "./form-context";
+import { useFieldError } from "./use-field-error";
 
 type TextFieldProps = {
   label: string;
@@ -30,8 +28,7 @@ export function TextField({
   placeholder,
 }: TextFieldProps) {
   const field = useFieldContext<string>();
-  const hasSubmitted = useStore(field.form.store, (state) => state.submissionAttempts > 0);
-  const error = hasSubmitted ? firstErrorMessage(field.state.meta.errors) : undefined;
+  const error = useFieldError();
 
   return (
     <Field.Root name={field.name} invalid={error !== undefined}>
