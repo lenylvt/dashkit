@@ -17,7 +17,10 @@ export async function createTestEnv() {
       compatibilityDate: "2026-11-01",
       d1Databases: ["DB"],
       ratelimits: { API_RATE_LIMIT: { namespace_id: "1001", simple: { limit: 60, period: 60 } } },
-      bindings: { BETTER_AUTH_SECRET: "test-secret-that-is-at-least-32-characters" },
+      bindings: {
+        BETTER_AUTH_SECRET: "test-secret-that-is-at-least-32-characters",
+        OWNER_EMAIL: "Ada@Example.com",
+      },
     }),
   );
   const env = await miniflare.getBindings<Env>();

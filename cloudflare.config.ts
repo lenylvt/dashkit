@@ -17,6 +17,9 @@ export default defineConfig({
       DB: bindings.d1({ name: "dashkit-db" }),
       // Signs sessions: 32+ random bytes (openssl rand -base64 32). Local: .dev.vars.
       BETTER_AUTH_SECRET: bindings.secret(),
+      // The email allowed to create the first account, which becomes the admin. Set before the first
+      // visit, so nobody who finds the new site first can take it.
+      OWNER_EMAIL: bindings.secret(),
       // Writes per person or address: 60 a minute stops a runaway script, not a person.
       API_RATE_LIMIT: bindings.rateLimit({ namespace: "1001", simple: { limit: 60, period: 60 } }),
     },

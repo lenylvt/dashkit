@@ -25,6 +25,13 @@ describe("the first account", () => {
     expect(await response.json()).toEqual({ isWorkspaceEmpty: true });
   });
 
+  test("belongs to the owner's email: anyone else is refused", async () => {
+    const response = await signUp("grace@example.com");
+
+    expect(response.status).toBe(403);
+    expect(await (await testEnv.request("/api/setup")).json()).toEqual({ isWorkspaceEmpty: true });
+  });
+
   test("becomes the admin, and its session reaches the API", async () => {
     const response = await signUp("ada@example.com");
     expect(response.status).toBe(200);

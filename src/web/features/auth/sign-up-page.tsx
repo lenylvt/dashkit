@@ -38,7 +38,7 @@ export function SignUpPage() {
     <FocusedPage
       icon={icon}
       title={`Set up ${name}`}
-      description="You’re the first one here: your account manages the workspace and invites the others."
+      description="Use the owner’s email set for this workspace: your account manages it and invites the others."
     >
       <form.AppForm>
         <form.Root>

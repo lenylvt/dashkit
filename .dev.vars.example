@@ -2,3 +2,5 @@
 # Production: vpx cf workers secrets update <NAME> --worker dashkit
 # Any 32+ random bytes: openssl rand -base64 32
 BETTER_AUTH_SECRET=
+# The email that creates the first account and becomes the admin.
+OWNER_EMAIL=

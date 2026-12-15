@@ -7,7 +7,7 @@ import { account, rateLimit, session, user, verification } from "@/shared/db/sch
 
 import { createDb } from "./db";
 
-// Sign-up is for the first person only, who becomes the admin; everyone after is invited by an admin.
+// Sign-up is for the owner only (OWNER_EMAIL), who becomes the admin; everyone after is invited.
 const SIGN_UP_PATH = "/sign-up/email";
 
 /**
@@ -45,6 +45,12 @@ export function createAuth(env: Env, request: Request) {
           before: async (newUser, context) => {
             const [existing] = await db.select({ id: user.id }).from(user).limit(1);
             if (existing === undefined) {
+              if (newUser.email.toLowerCase() !== env.OWNER_EMAIL.trim().toLowerCase()) {
+                throw new APIError("FORBIDDEN", {
+                  message:
+                    "This workspace is waiting for its owner: sign up with the owner’s email.",
+                });
+              }
               return { data: { ...newUser, role: "admin" } };
             }
             if (context?.path === SIGN_UP_PATH) {
