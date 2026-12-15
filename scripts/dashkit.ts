@@ -60,23 +60,29 @@ async function refuseExisting(names: ResourceNames) {
   }
 }
 
-// Mounts the resource's routes on the API, last in the chain that AppType is taken from.
+// An import line's module path, to keep the feature imports in order.
+const byPath = (line: string) => /"([^"]+)"/.exec(line)?.[1] ?? line;
+
+// Mounts the resource's routes on the API: its import among the others, in order, and its route
+// last in the chain that AppType is taken from.
 function mountRoutes(entry: string, names: ResourceNames) {
   const routesName = `${names.singular}Routes`;
-  const imports = entry.replace(
-    /(import \{ \w+ \} from "\.\/features\/[^"]+\/routes";\n)(?!import \{ \w+ \} from "\.\/features)/,
-    `$1import { ${routesName} } from "./features/${names.plural}/routes";\n`,
-  );
-  const mounted = imports.replace(
-    /(\n {2}\.route\("\/api\/[^"]+", \w+\));/,
-    `$1\n  .route("/api/${names.plural}", ${routesName});`,
-  );
-  if (mounted === imports || imports === entry) {
+  const featureImports = /(?:import \{ \w+ \} from "\.\/features\/[^"]+\/routes";\n)+/;
+  const block = featureImports.exec(entry)?.[0];
+  const route = /(\n {2}\.route\("\/api\/[^"]+", \w+\));/;
+  if (block === undefined || !route.test(entry)) {
     throw new Error(
       `Couldn’t find where to mount the routes in ${API_ENTRY}: add .route("/api/${names.plural}", ${routesName}) by hand.`,
     );
   }
-  return mounted;
+  const lines = [
+    ...block.trimEnd().split("\n"),
+    `import { ${routesName} } from "./features/${names.plural}/routes";`,
+  ];
+  const sorted = lines.sort((first, second) => byPath(first).localeCompare(byPath(second)));
+  return entry
+    .replace(block, `${sorted.join("\n")}\n`)
+    .replace(route, `$1\n  .route("/api/${names.plural}", ${routesName});`);
 }
 
 const run = (command: string, args: Array<string>) =>
