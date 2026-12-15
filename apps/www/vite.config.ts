@@ -9,6 +9,8 @@ import outtrueOpinionated from "outtrue/configs/opinionated.json" with { type: "
 import outtrueStrict from "outtrue/configs/strict.json" with { type: "json" };
 import { defineConfig, lazyPlugins } from "vite-plus";
 
+import { apiFeatures } from "./vite/api-features";
+
 const DESIGN_SYSTEM = "src/web/design-system";
 
 // outtrue ships its presets as JSON, whose values type as plain strings.
@@ -28,6 +30,8 @@ export default defineConfig({
     // React Compiler memoizes components, so no useMemo / useCallback by hand.
     babel({ presets: [reactCompilerPreset()] }),
     tailwindcss(),
+    // Mounts each src/api/features/<name>/routes.ts at /api/<name> (src/api/features.gen.ts).
+    apiFeatures(),
     // The Workers runtime (cloudflare.config.ts) is for dev and build; Vitest calls the Hono app directly (app.request).
     ...(process.env.VITEST ? [] : [cloudflare()]),
   ]),
@@ -53,7 +57,12 @@ export default defineConfig({
     },
   },
   fmt: {
-    ignorePatterns: ["dist/**", ".cloudflare/**", "src/web/route-tree.gen.ts"],
+    ignorePatterns: [
+      "dist/**",
+      ".cloudflare/**",
+      "src/web/route-tree.gen.ts",
+      "src/api/features.gen.ts",
+    ],
     sortPackageJson: true,
   },
   lint: {
@@ -77,6 +86,7 @@ export default defineConfig({
       "dist/**",
       ".cloudflare/**",
       "src/web/route-tree.gen.ts",
+      "src/api/features.gen.ts",
     ],
     rules: {
       ...cloudflareLint.rules,

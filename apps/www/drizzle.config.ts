@@ -1,9 +1,9 @@
 import { defineConfig } from "drizzle-kit";
 
-// Copy to the project root when the first feature needs D1 (drizzle-orm, drizzle-zod, drizzle-kit).
-// Generate: vpx drizzle-kit generate. Apply: vpx cf d1 migrations apply <database_id> --dir migrations (add --local for dev).
+// One file per feature in src/shared/db/tables/, tables only (queries live in src/api).
+// Generate migrations: vp run db:generate. Apply locally: vp run db:migrate:local.
 export default defineConfig({
   dialect: "sqlite",
-  schema: "./src/shared/db/schema.ts",
+  schema: "./src/shared/db/tables",
   out: "./migrations",
 });

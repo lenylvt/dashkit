@@ -3,7 +3,7 @@ import { APIError } from "better-auth/api";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { admin } from "better-auth/plugins";
 
-import { account, rateLimit, session, user, verification } from "@/shared/db/schema";
+import { account, rateLimit, session, user, verification } from "@/shared/db/tables/auth";
 
 import { createDb } from "./db";
 

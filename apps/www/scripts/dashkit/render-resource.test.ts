@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { describe, expect, test } from "vite-plus/test";
 
-import { parseResourceNames, pickHotkey, renderResource, renderTable } from "./render-resource";
+import { parseResourceNames, pickHotkey, renderResource } from "./render-resource";
 
 // The templates are the projects resource with its names taken out. Rendered for "project", they
 // must give back the projects files exactly, so the generator always writes the reference as it is.
@@ -19,12 +19,6 @@ describe("the resource templates", () => {
         content: await readFile(file.path, "utf8"),
       });
     }
-  });
-
-  test("render back the projects table", async () => {
-    const schema = await readFile("src/shared/db/schema.ts", "utf8");
-
-    expect(schema).toContain(await renderTable(projects));
   });
 });
 

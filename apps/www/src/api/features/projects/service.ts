@@ -4,7 +4,7 @@ import { HTTPException } from "hono/http-exception";
 
 import type { Db } from "@/api/lib/db";
 import { contains } from "@/api/lib/sql";
-import { project } from "@/shared/db/schema";
+import { project } from "@/shared/db/tables/projects";
 import type { ProjectInput, ProjectListQuery } from "@/shared/projects";
 
 // What the API returns of a project: everything but its deletion mark.

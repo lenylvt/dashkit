@@ -1,3 +1,9 @@
+import { sql } from "drizzle-orm";
+import { index, integer, real, sqliteTable, text } from "drizzle-orm/sqlite-core";
+
+import { user } from "./auth";
+
+// DashKit's reference resource: `dashkit add resource` writes new ones in its shape.
 export const «resource» = sqliteTable(
   "«resource»",
   {

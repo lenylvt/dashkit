@@ -1,7 +1,7 @@
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
-import { «resource» } from "./db/schema";
+import { «resource» } from "./db/tables/«resources»";
 import { listQuerySchema } from "./list-query";
 
 /** Where a «resource» stands. */

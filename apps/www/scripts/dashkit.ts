@@ -1,21 +1,15 @@
 // DashKit's command line: vp run dashkit add resource <name> [--plural <plural>].
 // It writes a resource in the shape of the projects one (table, API, tests, pages, routes), adds
-// its migration, and leaves it passing vp check and vp test; then shape its fields to fit.
+// its migration, and leaves it passing vp check and vp test; then shape its fields to fit. The API
+// mounts it by itself (src/api/features.gen.ts) and its table is a file of its own.
 import { execFileSync } from "node:child_process";
 import { access, mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
 import { parseArgs } from "node:util";
 
-import {
-  parseResourceNames,
-  pickHotkey,
-  renderResource,
-  renderTable,
-} from "./dashkit/render-resource";
+import { parseResourceNames, pickHotkey, renderResource } from "./dashkit/render-resource";
 import type { ResourceNames } from "./dashkit/render-resource";
 
-const SCHEMA = "src/shared/db/schema.ts";
-const API_ENTRY = "src/api/index.ts";
 const ROUTES_DIR = "src/web/routes/_app";
 
 // A command line speaks on stdout; console is for diagnostics.
@@ -42,47 +36,17 @@ async function takenHotkeys() {
 }
 
 async function refuseExisting(names: ResourceNames) {
-  const schema = await readFile(SCHEMA, "utf8");
-  const clashes = [
-    ...((await exists(`src/web/features/${names.plural}`))
-      ? [`src/web/features/${names.plural}`]
-      : []),
-    ...((await exists(`src/api/features/${names.plural}`))
-      ? [`src/api/features/${names.plural}`]
-      : []),
-    ...(schema.includes(`sqliteTable(\n  "${names.singular}"`) ||
-    schema.includes(`sqliteTable("${names.singular}"`)
-      ? [`the ${names.singular} table in ${SCHEMA}`]
-      : []),
+  const paths = [
+    `src/web/features/${names.plural}`,
+    `src/api/features/${names.plural}`,
+    `src/shared/db/tables/${names.plural}.ts`,
   ];
+  const clashes = (
+    await Promise.all(paths.map(async (path) => ((await exists(path)) ? [path] : [])))
+  ).flat();
   if (clashes.length > 0) {
     throw new Error(`A ${names.singular} resource already exists: ${clashes.join(", ")}.`);
   }
-}
-
-// An import line's module path, to keep the feature imports in order.
-const byPath = (line: string) => /"([^"]+)"/.exec(line)?.[1] ?? line;
-
-// Mounts the resource's routes on the API: its import among the others, in order, and its route
-// last in the chain that AppType is taken from.
-function mountRoutes(entry: string, names: ResourceNames) {
-  const routesName = `${names.singular}Routes`;
-  const featureImports = /(?:import \{ \w+ \} from "\.\/features\/[^"]+\/routes";\n)+/;
-  const block = featureImports.exec(entry)?.[0];
-  const route = /(\n {2}\.route\("\/api\/[^"]+", \w+\));/;
-  if (block === undefined || !route.test(entry)) {
-    throw new Error(
-      `Couldn’t find where to mount the routes in ${API_ENTRY}: add .route("/api/${names.plural}", ${routesName}) by hand.`,
-    );
-  }
-  const lines = [
-    ...block.trimEnd().split("\n"),
-    `import { ${routesName} } from "./features/${names.plural}/routes";`,
-  ];
-  const sorted = lines.sort((first, second) => byPath(first).localeCompare(byPath(second)));
-  return entry
-    .replace(block, `${sorted.join("\n")}\n`)
-    .replace(route, `$1\n  .route("/api/${names.plural}", ${routesName});`);
 }
 
 const run = (command: string, args: Array<string>) =>
@@ -91,16 +55,12 @@ const run = (command: string, args: Array<string>) =>
 async function addResource(names: ResourceNames) {
   await refuseExisting(names);
   const hotkey = pickHotkey(names, await takenHotkeys());
-  const entry = mountRoutes(await readFile(API_ENTRY, "utf8"), names);
 
   for (const file of await renderResource(names, hotkey)) {
     await mkdir(dirname(file.path), { recursive: true });
     await writeFile(file.path, file.content);
     report(`  wrote ${file.path}`);
   }
-  await writeFile(SCHEMA, `${await readFile(SCHEMA, "utf8")}\n${await renderTable(names)}`);
-  await writeFile(API_ENTRY, entry);
-  report(`  added the ${names.singular} table to ${SCHEMA} and mounted /api/${names.plural}`);
 
   run("vp", ["run", "db:generate", "--name", names.plural]);
   // The build writes the route tree, which the type check of the new pages needs.
@@ -110,7 +70,7 @@ async function addResource(names: ResourceNames) {
   report(`
 ${names.plural} is ready at /${names.plural}${hotkey === undefined ? "" : ` (G then ${hotkey})`}. Next:
   1. vp run db:migrate:local, then open it in vp dev.
-  2. Shape its fields: the table in ${SCHEMA}, then vp run db:generate; the Zod schema in
+  2. Shape its fields: the table in src/shared/db/tables/${names.plural}.ts, then vp run db:generate; the Zod schema in
      src/shared/${names.plural}.ts; the form, columns and page in src/web/features/${names.plural}/.
   3. Pick its icon and group in src/web/routes/_app/${names.plural}.tsx.
   4. vp check and vp test.`);

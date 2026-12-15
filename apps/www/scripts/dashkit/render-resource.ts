@@ -83,8 +83,3 @@ export async function renderResource(names: ResourceNames, hotkey?: string) {
     })),
   );
 }
-
-/** The resource's Drizzle table, to append to src/shared/db/schema.ts. */
-export async function renderTable(names: ResourceNames) {
-  return renderTemplate(await readFile(join(TEMPLATES_DIR, "table.ts.tpl"), "utf8"), names);
-}

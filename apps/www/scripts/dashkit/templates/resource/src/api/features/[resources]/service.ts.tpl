@@ -4,7 +4,7 @@ import { HTTPException } from "hono/http-exception";
 
 import type { Db } from "@/api/lib/db";
 import { contains } from "@/api/lib/sql";
-import { «resource» } from "@/shared/db/schema";
+import { «resource» } from "@/shared/db/tables/«resources»";
 import type { «Resource»Input, «Resource»ListQuery } from "@/shared/«resources»";
 
 // What the API returns of a «resource»: everything but its deletion mark.

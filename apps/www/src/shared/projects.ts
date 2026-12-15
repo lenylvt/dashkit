@@ -1,7 +1,7 @@
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
-import { project } from "./db/schema";
+import { project } from "./db/tables/projects";
 import { listQuerySchema } from "./list-query";
 
 /** Where a project stands. */

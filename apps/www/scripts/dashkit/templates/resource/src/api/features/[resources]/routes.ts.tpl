@@ -1,8 +1,9 @@
 import { Hono } from "hono";
 
-import type { SignedInEnv } from "@/api/lib/app-env";
 import { createDb } from "@/api/lib/db";
+import { limitWrites } from "@/api/lib/rate-limit";
 import { requireUser } from "@/api/lib/session";
+import type { SignedInEnv } from "@/api/lib/session";
 import { validate } from "@/api/lib/validate";
 import { «resource»InputSchema, «resource»ListQuerySchema, «resource»PatchSchema } from "@/shared/«resources»";
 
@@ -17,8 +18,9 @@ import {
 } from "./service";
 
 /** The workspace's «resources»: anyone signed in reads and changes them. */
-export const «resource»Routes = new Hono<SignedInEnv>()
+export const routes = new Hono<SignedInEnv>()
   .use(requireUser)
+  .use(limitWrites<SignedInEnv>((c) => c.get("user").id))
   .get("/", validate("query", «resource»ListQuerySchema), async (c) =>
     c.json(await list«Resources»(createDb(c.env.DB), c.req.valid("query"))),
   )
