@@ -46,23 +46,34 @@ export function mergeProjectLines(generated: string, existing: string, fullIndex
   return merged.join("\n");
 }
 
+/** Whether an index entry's design-system files are all in the project; a folder or no file counts. */
+function hasEntryFiles(line: string, projectFiles: ReadonlySet<string>) {
+  const modules = [...line.matchAll(MODULE_PATH)].flatMap((match) => match[1] ?? []);
+  return modules
+    .filter((module) => !module.endsWith("/"))
+    .every((module) =>
+      EXTENSIONS.some((extension) => projectFiles.has(`src/${module}${extension}`)),
+    );
+}
+
 /**
  * The project's INDEX.md: the full index with only the lines of the design-system files it has.
- * A line naming a folder, or no file, stays.
+ * A line naming a folder, or no file, stays. A section (`## `) whose every entry is gone goes too,
+ * so an add-on that is not installed leaves no empty heading behind.
  */
 export function projectDesignSystemIndex(fullIndex: string, projectFiles: ReadonlySet<string>) {
-  return fullIndex
-    .split("\n")
-    .filter((line) => {
-      if (!line.startsWith("- ")) {
-        return true;
-      }
-      const modules = [...line.matchAll(MODULE_PATH)].flatMap((match) => match[1] ?? []);
-      return modules
-        .filter((module) => !module.endsWith("/"))
-        .every((module) =>
-          EXTENSIONS.some((extension) => projectFiles.has(`src/${module}${extension}`)),
-        );
+  const sections: Array<Array<string>> = [[]];
+  for (const line of fullIndex.split("\n")) {
+    if (line.startsWith("## ")) {
+      sections.push([]);
+    }
+    sections.at(-1)?.push(line);
+  }
+  return sections
+    .flatMap((section) => {
+      const kept = section.filter((line) => !isEntry(line) || hasEntryFiles(line, projectFiles));
+      const hadEntries = section.some(isEntry);
+      return hadEntries && !kept.some(isEntry) ? [] : kept;
     })
     .join("\n");
 }
