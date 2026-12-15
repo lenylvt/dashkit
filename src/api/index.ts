@@ -2,6 +2,7 @@ import { Hono } from "hono";
 import { HTTPException } from "hono/http-exception";
 import { secureHeaders } from "hono/secure-headers";
 
+import { projectRoutes } from "./features/projects/routes";
 import { setupRoutes } from "./features/setup/routes";
 import type { AppEnv } from "./lib/app-env";
 import { createAuth } from "./lib/auth";
@@ -18,7 +19,8 @@ app.use("/api/*", withSession, limitWrites);
 // Mount each feature here, chained so AppType carries every route.
 const routes = app
   .get("/api/health", (c) => c.json({ status: "ok" }))
-  .route("/api/setup", setupRoutes);
+  .route("/api/setup", setupRoutes)
+  .route("/api/projects", projectRoutes);
 
 app.notFound((c) => c.json({ error: { code: 404, message: "No such endpoint." } }, 404));
 

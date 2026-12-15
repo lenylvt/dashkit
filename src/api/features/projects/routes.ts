@@ -1,0 +1,37 @@
+import { Hono } from "hono";
+
+import type { SignedInEnv } from "@/api/lib/app-env";
+import { createDb } from "@/api/lib/db";
+import { requireUser } from "@/api/lib/session";
+import { validate } from "@/api/lib/validate";
+import { projectInputSchema, projectListQuerySchema, projectPatchSchema } from "@/shared/projects";
+
+import {
+  createProject,
+  deleteProject,
+  getProject,
+  listProjects,
+  restoreProject,
+  updateProject,
+} from "./service";
+
+/** The workspace's projects: anyone signed in reads and changes them. */
+export const projectRoutes = new Hono<SignedInEnv>()
+  .use(requireUser)
+  .get("/", validate("query", projectListQuerySchema), async (c) =>
+    c.json(await listProjects(createDb(c.env.DB), c.req.valid("query"))),
+  )
+  .get("/:id", async (c) => c.json(await getProject(createDb(c.env.DB), c.req.param("id"))))
+  .post("/", validate("json", projectInputSchema), async (c) =>
+    c.json(await createProject(createDb(c.env.DB), c.req.valid("json"), c.get("user").id), 201),
+  )
+  .patch("/:id", validate("json", projectPatchSchema), async (c) =>
+    c.json(await updateProject(createDb(c.env.DB), c.req.param("id"), c.req.valid("json"))),
+  )
+  .delete("/:id", async (c) => {
+    await deleteProject(createDb(c.env.DB), c.req.param("id"));
+    return c.body(null, 204);
+  })
+  .post("/:id/restore", async (c) =>
+    c.json(await restoreProject(createDb(c.env.DB), c.req.param("id"))),
+  );
