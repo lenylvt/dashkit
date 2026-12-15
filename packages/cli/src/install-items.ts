@@ -1,3 +1,4 @@
+import { Buffer } from "node:buffer";
 import { randomBytes } from "node:crypto";
 import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -30,10 +31,13 @@ type InstallInput = {
 /** Every file an install changes, with its new content: nothing touches the disk until it is whole. */
 type Plan = Map<string, string>;
 
-function writeProjectFile(projectDir: string, path: string, content: string) {
+/** Paths whose content is base64 (images, fonts): compared and written as bytes. */
+type BinaryPaths = ReadonlySet<string>;
+
+function writeProjectFile(projectDir: string, path: string, content: string, binary: BinaryPaths) {
   const target = join(projectDir, path);
   mkdirSync(dirname(target), { recursive: true });
-  writeFileSync(target, content);
+  writeFileSync(target, binary.has(path) ? Buffer.from(content, "base64") : content);
   // Git hooks, Claude Code hooks and shell scripts are run.
   if (content.startsWith("#!")) {
     chmodSync(target, 0o755);
@@ -57,17 +61,24 @@ export function installItems({
 }: InstallInput) {
   // A later item wins a path: an add-on that replaces a core file comes after the core.
   const itemFiles = new Map<string, string>();
+  const binary = new Set<string>();
   // A generator's files are templates the CLI renders under another name (add resource).
   for (const item of items.filter(({ kind }) => kind !== "generator")) {
     for (const file of item.files) {
-      itemFiles.set(file.path, fillPlaceholders(file.content, placeholders));
+      if (file.encoding === "base64") {
+        binary.add(file.path);
+        itemFiles.set(file.path, file.content);
+      } else {
+        binary.delete(file.path);
+        itemFiles.set(file.path, fillPlaceholders(file.content, placeholders));
+      }
     }
   }
 
   const plan: Plan = new Map();
   const conflicts: Array<string> = [];
   for (const [path, content] of itemFiles) {
-    const current = readIfExists(projectDir, path);
+    const current = readIfExists(projectDir, path, binary.has(path));
     if (current === content) {
       continue;
     }
@@ -95,14 +106,17 @@ export function installItems({
   planSharedFiles({ projectDir, registry, state: nextState, placeholders, localEnv, plan });
 
   for (const [path, content] of plan) {
-    writeProjectFile(projectDir, path, content);
+    writeProjectFile(projectDir, path, content, binary);
   }
   return { state: nextState, written, changesPackages: plan.has("package.json") };
 }
 
-function readIfExists(projectDir: string, path: string) {
+function readIfExists(projectDir: string, path: string, isBinary = false) {
   const target = join(projectDir, path);
-  return existsSync(target) ? readFileSync(target, "utf8") : undefined;
+  if (!existsSync(target)) {
+    return undefined;
+  }
+  return isBinary ? readFileSync(target).toString("base64") : readFileSync(target, "utf8");
 }
 
 const packageJsonSchema = z.looseObject({

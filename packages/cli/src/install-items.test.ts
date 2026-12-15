@@ -103,3 +103,30 @@ test("package.json keeps its bytes when its entries do not change", () => {
   expect(result.changesPackages).toBe(false);
   expect(readFileSync(join(dir, "package.json"), "utf8")).toBe(PACKAGE_JSON);
 });
+
+test("an image or a font arrives byte for byte", () => {
+  const projectDir = projectWithoutMarkers();
+  // Bytes that are not valid UTF-8 (a PNG signature): read as text they would be mangled.
+  const bytes = Uint8Array.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0xff, 0x00]);
+  const logo = item({
+    name: "logo",
+    kind: "component",
+    files: [
+      {
+        path: "public/logo.png",
+        content: btoa(String.fromCodePoint(...bytes)),
+        encoding: "base64",
+      },
+    ],
+  });
+
+  installItems({
+    projectDir,
+    registry: { ...registry, items: [...registry.items, logo] },
+    state,
+    items: [logo],
+    placeholders,
+  });
+
+  expect([...readFileSync(join(projectDir, "public/logo.png"))]).toEqual([...bytes]);
+});

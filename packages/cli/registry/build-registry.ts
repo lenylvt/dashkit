@@ -135,6 +135,16 @@ function listTemplate(root: string) {
 }
 
 /** "_gitignore" → ".gitignore": a published package drops dotfiles like .gitignore. */
+// Read as text these would be corrupted: they travel as base64.
+const BINARY_EXTENSION = /\.(png|jpe?g|gif|webp|ico|woff2?|ttf|otf)$/i;
+
+/** A template file as the registry carries it. */
+function templateFile(root: string, path: string): RegistryFile {
+  return BINARY_EXTENSION.test(path)
+    ? { path, content: readFileSync(join(root, path)).toString("base64"), encoding: "base64" }
+    : { path, content: readFileSync(join(root, path), "utf8") };
+}
+
 const templateTarget = (path: string) => path.replace(/(^|\/)_(gitignore)$/, "$1.$2");
 
 /**
@@ -315,8 +325,8 @@ export function buildRegistry(sources: RegistrySources): Registry {
   const secrets = parseCommented(read(".dev.vars.example"), /^# ?(.*)$/, /^([A-Z][A-Z0-9_]*)=/);
 
   const templateFiles = listTemplate(sources.template).map((path) => ({
+    ...templateFile(sources.template, path),
     path: templateTarget(path),
-    content: readFileSync(join(sources.template, path), "utf8"),
   }));
   const gitHooks = ["pre-commit", "commit-msg"].map((hook) => ({
     path: `.vite-hooks/${hook}`,

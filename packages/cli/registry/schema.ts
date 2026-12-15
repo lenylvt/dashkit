@@ -16,7 +16,12 @@ export const ITEM_KINDS = [
   "generator",
 ] as const;
 
-export const registryFileSchema = z.object({ path: z.string(), content: z.string() });
+/** A file an item writes; images and fonts travel as base64, everything else as text. */
+export const registryFileSchema = z.object({
+  path: z.string(),
+  content: z.string(),
+  encoding: z.enum(["utf8", "base64"]).optional(),
+});
 
 /**
  * One entry of the Worker in cloudflare.config.ts under its comment: a binding (`NAME: <code>,`), a
