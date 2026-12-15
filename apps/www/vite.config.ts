@@ -149,6 +149,36 @@ export default defineConfig({
         files: [`${DESIGN_SYSTEM}/**`],
         rules: { "react/only-export-components": "off", "outtrue/wrapped-libraries": "off" },
       },
+      // Charts are vendored from bklit-ui (MIT, see charts/LICENSE) and kept close to upstream so its
+      // fixes can be merged: their d3 and SVG code narrows with casts and loose equality, which tsc
+      // strict still checks. The design-system rules stay on, so their look is ours.
+      {
+        files: [`${DESIGN_SYSTEM}/charts/**`],
+        rules: {
+          "typescript/consistent-type-assertions": "off",
+          "typescript/no-unsafe-type-assertion": "off",
+          "typescript/no-unsafe-return": "off",
+          "typescript/no-unsafe-assignment": "off",
+          "typescript/no-unsafe-argument": "off",
+          "typescript/no-unnecessary-type-assertion": "off",
+          "typescript/unbound-method": "off",
+          "typescript/array-type": "off",
+          "quality/no-unsafe-dictionary-type": "off",
+          "quality/no-unknown-returns": "off",
+          "quality/no-chained-type-assertions": "off",
+          "quality/no-array-filter-map": "off",
+          "quality/no-reflect-get": "off",
+          "quality/no-conditional-empty-object-spread": "off",
+          eqeqeq: "off",
+          "react/refs": "off",
+          "react-hooks/exhaustive-deps": "off",
+          "@nkzw/no-instanceof": "off",
+          "@nkzw/require-use-effect-arguments": "off",
+          "unicorn/consistent-function-scoping": "off",
+          "no-useless-assignment": "off",
+          "max-lines": "off",
+        },
+      },
       // cf infers the Worker's types from a namespace import of its module (with { type: "cf-worker" }).
       { files: ["cloudflare.config.ts"], rules: { "import/no-namespace": "off" } },
       // The app entry wires the providers the design system wraps (motion, Base UI).

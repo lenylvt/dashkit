@@ -36,6 +36,10 @@ working here. The roadmap and its status: `PLAN.md`.
   agent notes. A file that fits nowhere fails the registry test.
 - No add-on edits a file another item wrote: API features mount themselves (`features.gen.ts`), tables are one file
   each, a signed-in route types its context with `SignedInEnv`. The CLI only rewrites its marked blocks and `dashkit.json`.
+- The `charts` add-on vendors bklit-ui's `packages/ui` charts (MIT, license kept in `charts/LICENSE`), patched onto our
+  tokens, springs, Card, SegmentedControl and NumberChange. Its TypeScript style rules are off for that folder only
+  (`vite.config.ts` says why); the design-system rules stay on. Never copy bklit Studio (`packages/studio`): its
+  license forbids it.
 - Skills shipped in the template are the ones free to redistribute (`transitions-*` under transitions.dev's license,
   `make-interfaces-feel-better` under MIT) plus our own `dashkit` skill. Never copy the paid Interfaces skills here.
 

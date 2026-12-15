@@ -6,5 +6,6 @@ export const GALLERY_SECTIONS = [
   { id: "overlays", title: "Overlays" },
   { id: "content", title: "Content" },
   { id: "data", title: "Data" },
+  { id: "charts", title: "Charts" },
   { id: "patterns", title: "Patterns" },
 ] as const;

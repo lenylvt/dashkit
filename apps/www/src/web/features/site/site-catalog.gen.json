@@ -261,6 +261,29 @@
       "files": 1
     },
     {
+      "name": "charts",
+      "kind": "addon",
+      "title": "Charts",
+      "description": "bklit's charts (MIT) on the design system: line, area, bar, donut, rings, funnel and sparklines with grid, axes, hover tooltip and legend, five colour-blind-checked series colours in light and dark, and ChartFrame's table view beside every chart.",
+      "needs": [
+        "format-date",
+        "segmented-control"
+      ],
+      "packages": [
+        "motion",
+        "d3-shape",
+        "react",
+        "d3-scale",
+        "react-dom",
+        "@base-ui/react",
+        "d3-array"
+      ],
+      "bindings": [],
+      "secrets": [],
+      "events": [],
+      "files": 124
+    },
+    {
       "name": "checkbox",
       "kind": "component",
       "title": "Checkbox",

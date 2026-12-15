@@ -82,6 +82,37 @@
     --elevation-accent:
       0 0 0 1px var(--sky-edge), inset 0 1px 0 oklch(1 0 0 / 0.2), 0 1px 2px oklch(0 0 0 / 0.1);
     --outline-image: oklch(0 0 0 / 0.08);
+
+    /*
+     * Charts: five categorical slots in a fixed order (blue, orange, aqua, yellow, magenta), checked for
+     * colour-blind separation on the surface in both themes. Slots 2-5 sit under 3:1 on the light
+     * surface, so a chart always ships its legend, direct labels or a table view beside the colour.
+     */
+    --chart-1: oklch(0.592 0.171 255);
+    --chart-2: oklch(0.698 0.177 44);
+    --chart-3: oklch(0.697 0.135 172);
+    --chart-4: oklch(0.779 0.164 76);
+    --chart-5: oklch(0.732 0.144 356);
+    /* What bklit's charts read: surfaces, inks and lines mapped onto the semantic tokens. */
+    --chart-background: var(--color-surface);
+    --chart-foreground: var(--color-primary-foreground);
+    --chart-foreground-muted: var(--color-secondary-foreground);
+    --chart-label: var(--color-tertiary-foreground);
+    --chart-line-primary: var(--chart-1);
+    --chart-line-secondary: var(--chart-2);
+    --chart-crosshair: var(--gray-8);
+    --chart-grid: var(--overlay-selected);
+    --chart-indicator-color: var(--color-primary-foreground);
+    --chart-indicator-secondary-color: var(--color-tertiary-foreground);
+    --chart-marker-background: var(--color-surface);
+    --chart-marker-border: var(--overlay-selected);
+    --chart-marker-foreground: var(--color-primary-foreground);
+    --chart-marker-badge-background: var(--gray-12);
+    --chart-marker-badge-foreground: var(--gray-1);
+    --chart-segment-background: var(--overlay-hover);
+    --chart-segment-line: var(--gray-8);
+    --chart-brush-border: var(--sky-edge);
+    --chart-tooltip-background: var(--color-surface);
   }
 
   /* A separate dark palette, not an inversion of the light one. */
@@ -125,6 +156,13 @@
     --elevation-popover: 0 0 0 1px oklch(1 0 0 / 0.1), 0 12px 24px -4px oklch(0 0 0 / 0.5);
     --elevation-accent: 0 0 0 1px var(--sky-edge), inset 0 1px 0 oklch(1 0 0 / 0.16);
     --outline-image: oklch(1 0 0 / 0.08);
+
+    /* Chart slots stepped for the dark surface, every one at 3:1 or more. */
+    --chart-1: oklch(0.636 0.168 254);
+    --chart-2: oklch(0.661 0.177 44);
+    --chart-3: oklch(0.652 0.126 173);
+    --chart-4: oklch(0.698 0.146 75);
+    --chart-5: oklch(0.641 0.192 358);
   }
 
   /* Compact regions (DensityProvider) shrink controls, icons and type one step. */

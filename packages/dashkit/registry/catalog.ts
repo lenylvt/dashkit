@@ -1,3 +1,4 @@
+/* oxlint-disable max-lines -- one list of what code cannot say: every add-on reads best side by side */
 /**
  * What code cannot say about apps/www: which files never ship, where the core starts, and what each
  * add-on owns and needs from Cloudflare. Everything else (an item's files beyond these, the items
@@ -140,7 +141,7 @@ export const ADDONS: Record<string, AddonManifest> = {
     bindings: ["JOBS"],
     triggers: ["queue:jobs"],
     notes:
-      "jobs: define a job with defineJob in src/api/jobs/<job>.ts, name it in job-registry.ts, run it with enqueue(c.env.JOBS, name, payload). A job runs at least once, so it must be safe to run twice.",
+      "jobs: define a job with defineJob in src/api/jobs/<job>.ts, name it in job-registry.ts, run it with enqueue(c.env.JOBS, name, payload). A job runs at least once, so it must be safe to run twice. If a deploy says a queue is missing, create it and its dead letter queue: vpx cf queues create --queue-name <project>-jobs, then --queue-name <project>-jobs-failed.",
   },
   realtime: {
     title: "Realtime",
@@ -233,6 +234,14 @@ export const ADDONS: Record<string, AddonManifest> = {
     localEnv: { TURNSTILE_SECRET_KEY: "1x0000000000000000000000000000000AA" },
     notes:
       "bot-protection: put <Turnstile siteKey={useTurnstileSiteKey()} onToken={…} /> in a public form and send the token as the cf-turnstile-response header; add .use(requireTurnstile) to its route. Before going live, set TURNSTILE_SITE_KEY in cloudflare.config.ts and the secret with vpx cf workers secrets update.",
+  },
+  charts: {
+    title: "Charts",
+    description:
+      "bklit's charts (MIT) on the design system: line, area, bar, donut, rings, funnel and sparklines with grid, axes, hover tooltip and legend, five colour-blind-checked series colours in light and dark, and ChartFrame's table view beside every chart.",
+    files: ["src/web/design-system/charts/**"],
+    notes:
+      "charts: compose a chart from src/web/design-system/charts (see the Charts section of INDEX.md), always inside a ChartFrame with the same rows for its table view; series take var(--chart-1) to var(--chart-5) in order, and two or more get a ChartLegend. Name tooltip rows with ChartTooltip rows={(point) => [...]}.",
   },
   cron: {
     title: "Scheduled tasks",

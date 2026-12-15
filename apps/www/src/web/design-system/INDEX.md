@@ -124,3 +124,18 @@ A component moves here from a feature once two unrelated features use it.
 - EmptyState: the empty view of a data view: icon, what belongs here, what to do next, one action. `@/web/design-system/molecules/empty-state`
 - CommandMenu: the ⌘K menu: every command, searchable, grouped, with its shortcut; Escape clears the search, then closes. Mount one, in the root route. `@/web/design-system/molecules/command-menu`
 - CommandMenuProvider: holds whether the command menu is open; `useCommandMenu()` opens or toggles it from any screen. `@/web/design-system/molecules/command-menu-provider`
+
+## Charts
+
+The `charts` add-on: bklit's charts (MIT, `charts/LICENSE`) on the design system's tokens, springs and NumberChange. A chart is composed from its parts. Series take `var(--chart-1)` to `var(--chart-5)` in that order, never cycled (a sixth folds into "Other"); two series or more get a ChartLegend; light slots 2 to 5 sit under 3:1, so every chart sits in a ChartFrame for its table view.
+
+- ChartFrame: a chart in a card with its title, description and a Chart / Table switch; the table shows the same rows (`columns`, `rows`). Every chart sits in one. `@/web/design-system/charts/chart-frame`
+- LineChart: values over time: `LineChart data` (rows with a `date`) > `Grid horizontal`, `Line dataKey`, `XAxis`, `ChartTooltip rows`. For a volume over time, AreaChart; for categories, BarChart. `@/web/design-system/charts/line-chart` `@/web/design-system/charts/line`
+- AreaChart: a volume over time, filled under its line: `AreaChart` > `Grid`, `Area dataKey`, `XAxis`, `ChartTooltip`. `@/web/design-system/charts/area-chart` `@/web/design-system/charts/area`
+- BarChart: values compared across categories: `BarChart data xDataKey` > `Grid`, `Bar dataKey fill lineCap="round"` per series, `BarXAxis`, `ChartTooltip`. `@/web/design-system/charts/bar-chart` `@/web/design-system/charts/bar` `@/web/design-system/charts/bar-x-axis`
+- PieChart: parts of one whole, five at most, as a donut (`innerRadius`, `padAngle`, `cornerRadius`): `PieChart data` > `PieSlice index` per row, `PieCenter defaultLabel`, beside a ChartLegend. `@/web/design-system/charts/pie-chart` `@/web/design-system/charts/pie-slice` `@/web/design-system/charts/pie-center`
+- RingChart: progress of up to five goals toward their target (`value`, `maxValue`): `RingChart data` > `Ring index` per goal, `RingCenter`, beside a ChartLegend with `showProgress`. For one goal, Progress. `@/web/design-system/charts/ring-chart` `@/web/design-system/charts/ring` `@/web/design-system/charts/ring-center`
+- FunnelChart: how many people reach each step of a flow, with the share kept at each step. `@/web/design-system/charts/funnel-chart`
+- LineSparkline, AreaSparkline, BarSparkline: a trend beside a number, without axes (`data`, `dataKey`, `height`). `@/web/design-system/charts/sparkline`
+- ChartLegend: the series' names with their colours, and optionally values (`showValue`) or progress bars (`showProgress`). `@/web/design-system/charts/chart-legend`
+- Grid, XAxis, ChartTooltip: a chart's recessive grid, its time axis and the hover crosshair with a panel of values; `rows` names the series in the panel. `@/web/design-system/charts/grid` `@/web/design-system/charts/x-axis` `@/web/design-system/charts/tooltip/chart-tooltip`
