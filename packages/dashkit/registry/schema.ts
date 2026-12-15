@@ -1,0 +1,58 @@
+import { z } from "zod";
+
+/**
+ * What an item is: `core` (every project), `component` and `hook` (the design system),
+ * `foundation` (a design-system helper other items pull in), `system` (DashKit's plumbing:
+ * forms, data), `addon` (a server capability wired to Cloudflare), `generator` (templates the CLI
+ * fills in, such as a resource).
+ */
+export const ITEM_KINDS = [
+  "core",
+  "component",
+  "hook",
+  "foundation",
+  "system",
+  "addon",
+  "generator",
+] as const;
+
+export const registryFileSchema = z.object({ path: z.string(), content: z.string() });
+
+/** One binding in cloudflare.config.ts: `NAME: <code>,` under its comment. */
+export const bindingSchema = z.object({ name: z.string(), comment: z.string(), code: z.string() });
+
+/** One line of .dev.vars.example, under its comment. */
+export const envVarSchema = z.object({ name: z.string(), comment: z.string() });
+
+export const registryItemSchema = z.object({
+  name: z.string().regex(/^[a-z][a-z0-9-]*$/),
+  kind: z.enum(ITEM_KINDS),
+  title: z.string(),
+  description: z.string(),
+  /** Pulled in by other items only; not listed. */
+  isHidden: z.boolean(),
+  files: z.array(registryFileSchema),
+  /** Items this one needs, installed with it. */
+  items: z.array(z.string()),
+  dependencies: z.record(z.string(), z.string()),
+  devDependencies: z.record(z.string(), z.string()),
+  scripts: z.record(z.string(), z.string()),
+  bindings: z.array(bindingSchema),
+  env: z.array(envVarSchema),
+  /** What an agent must know once it is installed: one line in the project's CLAUDE.md. */
+  notes: z.string(),
+  /** Files of the core template it takes over (auth's guarded layout replaces the open one). */
+  replaces: z.array(z.string()),
+});
+
+export const registrySchema = z.object({
+  version: z.literal(1),
+  items: z.array(registryItemSchema),
+  /** The design system's full INDEX.md; a project gets the lines of what it has. */
+  designSystemIndex: z.string(),
+});
+
+export type RegistryFile = z.infer<typeof registryFileSchema>;
+export type RegistryItem = z.infer<typeof registryItemSchema>;
+export type Registry = z.infer<typeof registrySchema>;
+export type ItemKind = (typeof ITEM_KINDS)[number];

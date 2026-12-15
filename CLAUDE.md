@@ -28,10 +28,11 @@ working here. The roadmap and its status: `PLAN.md`.
 ## Decisions
 
 - The registry is computed: an item's files, item dependencies and npm packages come from the import graph of
-  `apps/www`, descriptions from `INDEX.md`. Only add-ons have a manifest (`registry/addons/*.ts`), for bindings,
-  secrets, scripts and agent notes.
+  `apps/www` (parsed, so strings never count), descriptions from `INDEX.md`. What code cannot say lives in
+  `registry/catalog.ts`: site-only files, the core's roots, and each add-on's files, bindings, secrets, scripts and
+  agent notes. A file that fits nowhere fails the registry test.
 - No add-on edits a file another item wrote: API features mount themselves (`features.gen.ts`), tables are one file
-  each, context goes through Hono's `ContextVariableMap`. The CLI only rewrites its marked blocks and `dashkit.json`.
+  each, a signed-in route types its context with `SignedInEnv`. The CLI only rewrites its marked blocks and `dashkit.json`.
 - Skills shipped in the template are the ones free to redistribute (`transitions-*` under transitions.dev's license,
   `make-interfaces-feel-better` under MIT) plus our own `dashkit` skill. Never copy the paid Interfaces skills here.
 
