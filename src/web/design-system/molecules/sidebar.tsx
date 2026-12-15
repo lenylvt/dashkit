@@ -4,6 +4,7 @@ import type { ComponentProps, ReactNode } from "react";
 
 import { cn } from "../foundations/cn";
 import { formatNumber } from "../foundations/format-number";
+import { BrandMark } from "../primitives/brand-mark";
 import { Icon } from "../primitives/icon";
 import type { IconGlyph } from "../primitives/icon";
 import { NumberChange } from "../primitives/number-change";
@@ -76,9 +77,7 @@ function Header({ name, icon }: HeaderProps) {
 
   return (
     <div className="flex h-control items-center px-1 text-subtitle font-semibold">
-      <span className="flex size-7 shrink-0 items-center justify-center rounded-md bg-accent-solid text-on-accent">
-        <Icon icon={icon} />
-      </span>
+      <BrandMark icon={icon} />
       <span title={name} className="min-w-0 flex-1 truncate transition-sidebar-label">
         {name}
       </span>
