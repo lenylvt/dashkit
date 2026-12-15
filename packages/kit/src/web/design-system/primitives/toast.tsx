@@ -66,7 +66,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     <BaseToast.Provider limit={3}>
       {children}
       <BaseToast.Portal>
-        <BaseToast.Viewport className="fixed inset-x-4 bottom-floating z-50 mx-auto max-w-sm outline-none sm:inset-s-auto sm:inset-e-6 sm:bottom-6 sm:mx-0 sm:w-full">
+        <BaseToast.Viewport className="fixed inset-x-4 bottom-above-floating z-50 mx-auto max-w-sm outline-none sm:inset-s-auto sm:inset-e-6 sm:bottom-6 sm:mx-0 sm:w-full">
           <ToastList />
         </BaseToast.Viewport>
       </BaseToast.Portal>

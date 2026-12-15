@@ -1,6 +1,7 @@
 import { Toggle } from "@base-ui/react/toggle";
 import { ToggleGroup } from "@base-ui/react/toggle-group";
 import { useId } from "react";
+import type { Ref } from "react";
 
 import { cn } from "../foundations/cn";
 import { ActivePill, activeLabelClass } from "./active-pill";
@@ -16,6 +17,8 @@ type SegmentedControlProps<T extends string> = {
   options: ReadonlyArray<SegmentedOption<T>>;
   value: T;
   onValueChange: (value: T) => void;
+  /** The strip, to measure whether every option fits (useFitsInline) before showing a Select instead. */
+  ref?: Ref<HTMLDivElement>;
   className?: string;
 };
 
@@ -28,11 +31,13 @@ export function SegmentedControl<T extends string>({
   options,
   value,
   onValueChange,
+  ref,
   className,
 }: SegmentedControlProps<T>) {
   const thumbId = useId();
   return (
     <ToggleGroup
+      ref={ref}
       aria-label={label}
       value={[value]}
       onValueChange={(next) => {

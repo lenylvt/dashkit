@@ -9,15 +9,23 @@ import { ActivePill, activeLabelClass } from "./active-pill";
 const TabsContext = createContext<{ value: string; pillId: string } | null>(null);
 
 type RootProps = {
-  defaultValue: string;
-  /** Controlled value, such as a search param, so reload and share keep the tab. */
-  value?: string;
   onValueChange?: (value: string) => void;
   className?: string;
   children: ReactNode;
-};
+} & (
+  | {
+      /** Controlled value, such as a search param, so reload and share keep the tab. */
+      value: string;
+      defaultValue?: never;
+    }
+  | {
+      /** The tab shown first; the tabs then keep their own state. */
+      defaultValue: string;
+      value?: never;
+    }
+);
 
-function Root({ defaultValue, value, onValueChange, className, children }: RootProps) {
+function Root({ defaultValue = "", value, onValueChange, className, children }: RootProps) {
   const [uncontrolled, setUncontrolled] = useState(defaultValue);
   const current = value ?? uncontrolled;
   const pillId = useId();

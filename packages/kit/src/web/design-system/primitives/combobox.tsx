@@ -19,6 +19,11 @@ type ComboboxProps<T extends string> = {
   placeholder?: string;
   /** What to say when nothing matches, such as "No country matches". */
   emptyLabel?: string;
+  /** local: filters options as you type. server: options are already the results for inputValue (a search query). */
+  filtering?: "local" | "server";
+  /** The typed text, to send it to the server; pair with filtering="server". */
+  inputValue?: string;
+  onInputValueChange?: (inputValue: string) => void;
   className?: string;
 };
 
@@ -34,6 +39,9 @@ export function Combobox<T extends string>({
   onValueChange,
   placeholder,
   emptyLabel = "Nothing matches. Try another word.",
+  filtering = "local",
+  inputValue,
+  onInputValueChange,
   className,
 }: ComboboxProps<T>) {
   return (
@@ -43,6 +51,10 @@ export function Combobox<T extends string>({
       items={options}
       value={value}
       onValueChange={onValueChange}
+      inputValue={inputValue}
+      onInputValueChange={(next) => onInputValueChange?.(next)}
+      // null turns Base UI's own filter off: the server has already narrowed the options.
+      {...(filtering === "server" ? { filter: null } : {})}
       itemToStringLabel={(option: ComboboxOption<T>) => option.label}
       isItemEqualToValue={(option, selected) => option.value === selected.value}
     >

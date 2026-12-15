@@ -13,6 +13,8 @@ type OtpFieldProps = {
   onValueChange: (value: string) => void;
   /** Runs once every box is filled, so the user never presses a submit button. */
   onComplete?: (value: string) => void;
+  /** Locks the boxes and says why in place of the description, such as "Checking the code…" while it is verified. */
+  disabledReason?: string;
   className?: string;
 };
 
@@ -24,8 +26,10 @@ export function OtpField({
   value,
   onValueChange,
   onComplete,
+  disabledReason,
   className,
 }: OtpFieldProps) {
+  const hint = disabledReason ?? description;
   const id = useId();
   const slots = Array.from({ length }, (_, position) => `${id}-${position}`);
   return (
@@ -43,7 +47,8 @@ export function OtpField({
             onComplete?.(next);
           }
         }}
-        aria-describedby={description ? `${id}-description` : undefined}
+        disabled={disabledReason !== undefined}
+        aria-describedby={hint === undefined ? undefined : `${id}-description`}
         className="flex gap-1.5"
       >
         {slots.map((slot, position) => (
@@ -51,15 +56,18 @@ export function OtpField({
             key={slot}
             aria-label={position === 0 ? label : `Character ${position + 1} of ${length}`}
             // Boxes share the row and stop at a square: six fit in 320px.
-            className="aspect-square h-auto max-w-10 min-w-0 flex-1 rounded-md bg-surface text-center text-title font-medium tabular-nums inset-ring inset-ring-field-edge outline-accent-solid focus-visible:outline-2 focus-visible:outline-offset-2"
+            className="aspect-square h-auto max-w-10 min-w-0 flex-1 rounded-md bg-surface text-center text-title font-medium tabular-nums inset-ring inset-ring-field-edge outline-accent-solid data-disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2"
           />
         ))}
       </OTPField.Root>
-      {description && (
-        <p id={`${id}-description`} className="text-caption text-secondary-foreground">
-          {description}
-        </p>
-      )}
+      {/* role="status": the reason is read out when verifying starts and the boxes lock. */}
+      <p
+        id={`${id}-description`}
+        role="status"
+        className="text-caption text-secondary-foreground empty:hidden"
+      >
+        {hint}
+      </p>
     </div>
   );
 }

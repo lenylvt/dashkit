@@ -6,7 +6,8 @@ molecules are built from primitives; features build from both. Imports only go d
 ## Foundations
 
 - tokens: raw OKLCH palettes and the semantic variables components use. `@/web/design-system/foundations/tokens.css` `divider` is the hairline between rows and groups.
-- base.css, typeset.css: the page defaults (focus ring, selection, theme switch) and the `.typeset` prose class, written only with tokens. `@/web/design-system/foundations/`
+- base.css: the page defaults (focus ring, selection, theme switch, no overscroll bounce), written only with tokens. `@/web/design-system/foundations/base.css`
+- typeset.css: the `.typeset` prose class for rendered markdown, chat replies and editors. `@/web/design-system/foundations/typeset.css`
 - cn: joins classes, a later one wins. `@/web/design-system/foundations/cn`
 - springs: the three motion tiers (fast, moderate, slow) and enter and exit values. `@/web/design-system/foundations/springs`
 - icons: the app's icon set, the only import of an icon library. `@/web/design-system/foundations/icons`
@@ -14,9 +15,11 @@ molecules are built from primitives; features build from both. Imports only go d
 - theme: applySystemTheme (once at startup), useTheme (light or dark in use), and the person's choice: `THEME_PREFERENCES` (system, light, dark), useThemePreference, setThemePreference. `@/web/design-system/foundations/theme`
 - accent: the brand colour a person picks (`ACCENTS`: blue, indigo, teal, green, orange, rose, graphite): applyAccent (once at startup) puts `data-accent` on `<html>`, which moves every `accent-*` token's hue; useAccent, setAccent. `@/web/design-system/foundations/accent`
 - page-width: one content width for every page (`PAGE_WIDTHS`: small, the default, for forms and reading; medium; large, the full width, for boards and wide tables), picked once per device: usePageWidth, setPageWidth. PageLayout applies it; never set a page's width by hand. `@/web/design-system/foundations/page-width`
-- createStoredPreference: a per-device choice in localStorage from a closed list, shared across tabs, read with `use()`. accent and page-width are built on it. `@/web/design-system/foundations/stored-preference`
+- createStoredPreference: a per-device choice from a closed list, stored as `dashkit:<key>`, shared across tabs, read with `use()`; denied or full storage falls back instead of breaking startup. theme, accent, page-width and the sidebar's state are built on it. `@/web/design-system/foundations/stored-preference`
+- safeStorage: localStorage that never throws (denied storage reads as null, a refused write lasts the session); use it, never `localStorage` directly. `@/web/design-system/foundations/safe-storage`
 - direction: DirectionProvider, the reading direction from `<html dir>` for every Base UI part; wraps the app once. `@/web/design-system/foundations/direction`
-- motion-provider: LazyMotion and reduced motion, wrapped once at the root. `@/web/design-system/foundations/motion-provider`
+- motion-provider: LazyMotion (engine loaded after first paint, `strict`: `m.*` only, no `Reorder`) and reduced motion, wrapped once at the root. `@/web/design-system/foundations/motion-provider`
+- motion-features: Motion's engine (domMax), loaded on demand by motion-provider; never imported elsewhere. `@/web/design-system/foundations/motion-features`
 - contentSwapVariants: Page side-by-side in place, the Motion variants for content swapping inside one surface (StepDialog's steps, the phone menu's tabs): enters from the side it comes from, leaves the other way with a blur. With AnimatePresence popLayout and a measured height. `@/web/design-system/foundations/content-swap`
 - use-measure: an element's size, to animate height between known values. `@/web/design-system/foundations/use-measure`
 - useLocalStorage: a value kept across reloads, checked by its Zod schema on read (a stale entry gives the fallback), shared by every reader and tab: `[value, setValue, remove]`. `@/web/design-system/foundations/use-local-storage`
@@ -27,7 +30,8 @@ molecules are built from primitives; features build from both. Imports only go d
 - menu-row: `MENU_ROW` and `MENU_GROUP_LABEL`, the one look of rows in every list popup. `@/web/design-system/foundations/menu-row`
 - chip: `CHIP` and `CHIP_REMOVE`, the one look of a removable pill (Chip, TagInput). `@/web/design-system/foundations/chip`
 - field-surface: `FIELD_TRIGGER`, the closed field that opens a popup (Select, DatePicker), lined up with Input. `@/web/design-system/foundations/field-surface`
-- format-number, format-date: `formatNumber`, `formatRelativeTime`, `formatFullDate`, `formatDay`, one Intl formatter each for the reader's locale. `@/web/design-system/foundations/`
+- format-number: `formatNumber`, one Intl number formatter for the reader's locale. `@/web/design-system/foundations/format-number`
+- format-date: `formatRelativeTime`, `formatFullDate`, `formatDay`, one Intl date formatter each for the reader's locale. `@/web/design-system/foundations/format-date`
 - popup-offset: `POPUP_OFFSET.list` (6px, menus, selects, tooltips) and `.panel` (8px, popovers, previews, navigation), the gap between a popup and its trigger. `@/web/design-system/foundations/popup-offset`
 - track: `TRACK` and `TRACK_FILL`, the one rail of Slider, Progress and Meter. `@/web/design-system/foundations/track`
 - transitions: CSS utilities for Base UI parts on the spring tiers: `transition-popup`, `-tooltip`, `-dialog`, `-panel`, `-toast` + `-toast-content`, `-backdrop`, `-instant-in`, `-collapse` (grid rows 0fr → 1fr), `animate-enter` (used through Enter), `-nav-content`, `-resize`; sizing from Base UI variables `min-w-anchor`, `max-h-available`, `size-popup`; `pressable` (0.97 on press) and `hit-area` (44px on touch) for every control. `@/web/design-system/foundations/transitions.css`
@@ -57,7 +61,7 @@ molecules are built from primitives; features build from both. Imports only go d
 - Kbd: one key cap. Use Shortcut to show a whole shortcut. `@/web/design-system/primitives/kbd`
 - Shortcut: the key caps of a chord or a "G then I" sequence, for the user's platform. `@/web/design-system/primitives/shortcut`
 - AccentPicker: the brand accent as a row of named colour swatches, each showing its own accent. Only for the accent preference; for other choices, SegmentedControl or RadioGroup. `@/web/design-system/primitives/accent-picker`
-- SegmentedControl: picks one of two to five views that apply at once. Use Tabs when the content below changes. `@/web/design-system/primitives/segmented-control`
+- SegmentedControl: picks one of two to five views that apply at once; takes a `ref` to measure the strip. Use Tabs when the content below changes. `@/web/design-system/primitives/segmented-control`
 - Switch: a setting that applies at once, with its visible label; `layout="row"` for a settings row. Use Checkbox for a choice saved with a form. `@/web/design-system/primitives/switch`
 - Checkbox: one choice saved with a form, with its visible label and an optional description. Use CheckboxGroup for several, Switch for a setting that applies at once. `@/web/design-system/primitives/checkbox`
 - Banner: a message that stays in the page about its state (info, success, warning, danger), with an action and an optional close. For the outcome of an action, use Toast. `@/web/design-system/primitives/banner` Built on `Card`, so it shares its surface, ring and radii.
@@ -73,13 +77,13 @@ molecules are built from primitives; features build from both. Imports only go d
 - Field: `Field.Root` > `Field.Label`, an Input, `Field.Description`, `Field.Error`; ties label, help and error to the control. `@/web/design-system/primitives/field` Shakes once when it turns invalid (Error state shake), next to its error text.
 - Select: picks one value from a short list, with a visible label. Use Combobox for a long or searchable list, SegmentedControl for two to five options shown at once. `@/web/design-system/primitives/select`
 - Slider: picks a number in a range; visible label and formatted value, diamond thumb. Use NumberField for an exact number. `@/web/design-system/primitives/slider`
-- OtpField: a one-time code, one box per character, paste fills all. `@/web/design-system/primitives/otp-field`
-- Tabs: `Tabs.Root` > `Tabs.List` > `Tabs.Tab`, then `Tabs.Panel`; switches the content below. Use SegmentedControl when the same content changes mode. `@/web/design-system/primitives/tabs`
+- OtpField: a one-time code, one box per character, paste fills all; `onComplete` verifies, `disabledReason` ("Checking the code…") locks the boxes and says why. `@/web/design-system/primitives/otp-field`
+- Tabs: `Tabs.Root` > `Tabs.List` > `Tabs.Tab`, then `Tabs.Panel`; switches the content below. Pass `value` + `onValueChange` (a search param) or `defaultValue`, never both. Use SegmentedControl when the same content changes mode. `@/web/design-system/primitives/tabs`
 - Tooltip: a short label on hover and focus, with an optional shortcut; `TooltipProvider` wraps the app once. Never holds anything needed to act: use Popover for content, PreviewCard for a link preview. `@/web/design-system/primitives/tooltip`
 - Menu: `Menu.Root` > `Menu.Trigger` + `Menu.Popup` > `Menu.Item`, `Menu.CheckboxItem`, `Menu.Group` + `Menu.GroupLabel`, `Menu.Separator`, nested `Menu.SubmenuRoot` > `Menu.SubmenuTrigger` + `Menu.Popup side="right"`; actions opened from a button. Use Select to pick a value, ContextMenu for right click, Menubar for File / Edit / View menus. `@/web/design-system/primitives/menu`
-- Dialog: `Dialog.Root` > `Dialog.Trigger` + `Dialog.Popup` > `Dialog.Title`, `Dialog.Description`, `Dialog.Footer` with `Dialog.Close`; a focused task over the page. Use Drawer to keep the page in view, AlertDialog only to confirm what cannot be undone. `@/web/design-system/primitives/dialog`
+- Dialog: `Dialog.Root` > `Dialog.Trigger` + `Dialog.Popup` > `Dialog.Title`, `Dialog.Description`, `Dialog.Footer` with `Dialog.Close`; a focused task over the page; clear of notches, scrolls inside when taller than the screen, `initialFocus` on Popup picks the field focused first. Use Drawer to keep the page in view, AlertDialog only to confirm what cannot be undone. `@/web/design-system/primitives/dialog`
 - Drawer: `Drawer.Root` > `Drawer.Trigger` + `Drawer.Popup` > `Drawer.Title`, `Drawer.Description`, `Drawer.Close`; a side panel, swipe to close. `side="start"` for a side panel of filters or details. `@/web/design-system/primitives/drawer`
-- Toast: `ToastProvider` wraps the app once; `useToast().show({ title, type, action })` reports the outcome of async work. `@/web/design-system/primitives/toast`
+- Toast: `ToastProvider` wraps the app once; `useToast().show({ title, type, action })` reports the outcome of async work. On phones it sits above the Menu pill. `@/web/design-system/primitives/toast`
 - Link: navigates to a route (typed `to`) or, with `href`, another site; `variant="inline"` in a sentence, `"more"` for "Learn more" with a chevron that shifts on hover, `"quiet"` for a record's name in a table (underlined on hover). Use Button to run an action. `@/web/design-system/primitives/link`
 - Separator: a line between two groups, horizontal or vertical. Prefer space; use a line when space alone does not read. `@/web/design-system/primitives/separator`
 - Toggle: an icon button that stays pressed (Bold, Pin), named for its on state. Use ToggleGroup for several, Switch for a setting. `@/web/design-system/primitives/toggle`
@@ -87,8 +91,8 @@ molecules are built from primitives; features build from both. Imports only go d
 - Toolbar: `Toolbar.Root` > `Toolbar.Button`, `Toolbar.Group`, `Toolbar.Separator`; a row of icon actions on one object, one tab stop, arrows inside. `@/web/design-system/primitives/toolbar`
 - RadioGroup: picks one of a few options that each need a line and a description. Use Select for a short list in a field, SegmentedControl for views. `@/web/design-system/primitives/radio-group`
 - CheckboxGroup: several options picked together under one visible question. `@/web/design-system/primitives/checkbox-group`
-- NumberField: an exact number, typed or stepped with − and +, formatted in the locale. Use Slider for an approximate value in a range. `@/web/design-system/primitives/number-field`
-- Combobox: picks one value from a long list by typing to filter it. Use Select for a short list, Autocomplete for free text. `@/web/design-system/primitives/combobox`
+- NumberField: an exact number, typed or stepped with − and +, formatted in the locale; `onValueCommitted` saves once it settles, `disabledReason` turns it off and says why. Use Slider for an approximate value in a range. `@/web/design-system/primitives/number-field`
+- Combobox: picks one value from a long list by typing to filter it; `filtering="server"` + `inputValue` for results fetched per query. Use Select for a short list, Autocomplete for free text. `@/web/design-system/primitives/combobox`
 - Autocomplete: free text with suggestions as you type. Use Combobox to force a value from the list. `@/web/design-system/primitives/autocomplete`
 - Fieldset: `Fieldset.Root` > `Fieldset.Legend`, then Fields; groups related fields under one visible name. `@/web/design-system/primitives/fieldset`
 - Form: the `<form>` around Fields: shows the errors it is given, focuses the first invalid field, Enter submits. `@/web/design-system/primitives/form`

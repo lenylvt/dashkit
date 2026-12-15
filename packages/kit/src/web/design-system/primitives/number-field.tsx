@@ -1,4 +1,5 @@
 import { Field as BaseField } from "@base-ui/react/field";
+import { useId } from "react";
 import { NumberField as BaseNumberField } from "@base-ui/react/number-field";
 
 import { cn } from "../foundations/cn";
@@ -10,6 +11,10 @@ type NumberFieldProps = {
   label: string;
   value: number | null;
   onValueChange: (value: number | null) => void;
+  /** Runs once the value settles (blur, Enter, a released stepper), to save it without a request per keystroke. */
+  onValueCommitted?: (value: number | null) => void;
+  /** Turns the field off and says why under it, such as "Your plan has a fixed number of seats". */
+  disabledReason?: string;
   min?: number;
   max?: number;
   step?: number;
@@ -27,6 +32,8 @@ export function NumberField({
   label,
   value,
   onValueChange,
+  onValueCommitted,
+  disabledReason,
   min,
   max,
   step = 1,
@@ -34,19 +41,26 @@ export function NumberField({
   name,
   className,
 }: NumberFieldProps) {
+  const reasonId = useId();
   return (
-    <BaseField.Root className={cn("flex flex-col gap-1.5", className)}>
+    <BaseField.Root
+      disabled={disabledReason !== undefined}
+      className={cn("flex flex-col gap-1.5", className)}
+    >
       <BaseField.Label className="text-body font-medium">{label}</BaseField.Label>
       <BaseNumberField.Root
         value={value}
         onValueChange={onValueChange}
+        onValueCommitted={(committed) => onValueCommitted?.(committed)}
+        disabled={disabledReason !== undefined}
+        aria-describedby={disabledReason === undefined ? undefined : reasonId}
         min={min}
         max={max}
         step={step}
         format={format}
         name={name}
       >
-        <BaseNumberField.Group className="flex h-control items-center rounded-full bg-surface inset-ring inset-ring-field-edge has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent-solid">
+        <BaseNumberField.Group className="flex h-control items-center rounded-full bg-surface inset-ring inset-ring-field-edge data-disabled:opacity-50 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent-solid">
           <BaseNumberField.Decrement aria-label={`Decrease ${label}`} className={STEPPER}>
             <Icon icon={MinusIcon} />
           </BaseNumberField.Decrement>
@@ -56,6 +70,11 @@ export function NumberField({
           </BaseNumberField.Increment>
         </BaseNumberField.Group>
       </BaseNumberField.Root>
+      {disabledReason !== undefined && (
+        <p id={reasonId} className="text-caption text-secondary-foreground">
+          {disabledReason}
+        </p>
+      )}
     </BaseField.Root>
   );
 }

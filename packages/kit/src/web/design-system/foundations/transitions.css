@@ -438,6 +438,17 @@
   bottom: calc(env(safe-area-inset-bottom) + --spacing(4));
 }
 
+/* A toast on a phone: above the Menu pill (bottom-floating + its h-12 + a gap), never over it. */
+@utility bottom-above-floating {
+  bottom: calc(env(safe-area-inset-bottom) + --spacing(18));
+}
+
+/* A centered dialog's margins: 16px, or more where a notch or the home indicator needs it. */
+@utility inset-dialog {
+  inset: max(env(safe-area-inset-top), --spacing(4)) max(env(safe-area-inset-right), --spacing(4))
+    max(env(safe-area-inset-bottom), --spacing(4)) max(env(safe-area-inset-left), --spacing(4));
+}
+
 /* The phone menu's list scrolls past this, so the panel never covers the whole screen. */
 @utility max-h-menu {
   max-height: 60dvh;

@@ -10,13 +10,24 @@ function Trigger({ children }: { children: ReactElement }) {
   return <BaseDialog.Trigger render={children} />;
 }
 
-/** The dialog surface over a scrim, centered, with the page behind it inert. */
-function Popup({ children }: { children: ReactNode }) {
+type PopupProps = {
+  children: ReactNode;
+  /** Where focus lands on open: a ref to a field, or false to keep it on the dialog. The first control by default. */
+  initialFocus?: ComponentProps<typeof BaseDialog.Popup>["initialFocus"];
+};
+
+/**
+ * The dialog surface over a scrim, centered clear of notches, with the page behind it inert. A
+ * dialog taller than the screen scrolls inside its panel.
+ */
+function Popup({ children, initialFocus }: PopupProps) {
   return (
     <BaseDialog.Portal>
       <BaseDialog.Backdrop className="fixed inset-0 z-40 bg-scrim transition-backdrop" />
       <BaseDialog.Popup // Centered with margins, not translate: reduced motion resets translate during the transition.
-        className="fixed inset-4 z-50 m-auto flex h-fit max-w-md flex-col gap-4 overflow-y-auto rounded-xl bg-surface p-6 shadow-popover outline-none transition-dialog"
+        initialFocus={initialFocus}
+        // h-fit never grows past the insets, so a long dialog scrolls instead of leaving the screen.
+        className="fixed inset-dialog z-50 overscroll-none m-auto flex h-fit max-w-md flex-col gap-4 overflow-y-auto rounded-xl bg-surface p-6 shadow-popover outline-none transition-dialog"
       >
         {children}
       </BaseDialog.Popup>
