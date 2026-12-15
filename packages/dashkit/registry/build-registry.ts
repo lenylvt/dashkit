@@ -13,6 +13,7 @@ import {
   SITE_ONLY,
   SYSTEMS,
 } from "./catalog";
+import { parseConfigSections } from "./config-sections";
 import type { ItemKind, Registry, RegistryFile, RegistryItem } from "./schema";
 import { importsOf, listSourceFiles, resolveImport } from "./source-graph";
 
@@ -288,13 +289,17 @@ export function buildRegistry(sources: RegistrySources): Registry {
   const filesOf = (owner: string) => files.filter((path) => owners.get(path) === owner);
   const contentOf = (paths: ReadonlyArray<string>): Array<RegistryFile> =>
     paths.map((path) => ({ path, content: read(path) }));
-  const base = { scripts: {}, bindings: [], env: [], notes: "", replaces: [] };
+  const base = {
+    scripts: {},
+    bindings: [],
+    triggers: [],
+    exports: [],
+    env: [],
+    notes: "",
+    replaces: [],
+  };
 
-  const config = parseCommented(
-    read("cloudflare.config.ts"),
-    /^\s*\/\/ ?(.*)$/,
-    /^\s*([A-Z][A-Z0-9_]*): (.+),$/,
-  );
+  const config = parseConfigSections(read("cloudflare.config.ts"));
   const secrets = parseCommented(read(".dev.vars.example"), /^# ?(.*)$/, /^([A-Z][A-Z0-9_]*)=/);
 
   const templateFiles = listTemplate(sources.template).map((path) => ({
@@ -355,22 +360,27 @@ export function buildRegistry(sources: RegistrySources): Registry {
   for (const [name, addon] of Object.entries(ADDONS)) {
     const addonFiles = filesOf(name);
     const computed = dependenciesOf(name, addonFiles, addon.tooling ?? []);
-    const bindings = (addon.bindings ?? []).map((binding) => {
-      const entry = config.get(binding);
-      if (entry === undefined) {
-        errors.push(
-          `${name} names the binding ${binding}, which apps/www/cloudflare.config.ts does not declare`,
-        );
-      }
-      return {
-        name: binding,
-        comment: entry?.comment ?? "",
-        code: (entry?.code ?? "")
-          .replaceAll('"dashkit-', '"{{name}}-')
-          // The site's sender; a project sets its own onboarded domain.
-          .replaceAll("@dashkit.dev", "@example.com"),
-      };
-    });
+    const fromConfig = (
+      section: "env" | "triggers" | "exports",
+      names: ReadonlyArray<string> | undefined,
+    ) =>
+      (names ?? []).map((entryName) => {
+        const entry = config[section].get(entryName);
+        if (entry === undefined) {
+          errors.push(
+            `${name} names ${entryName}, which the ${section} of apps/www/cloudflare.config.ts does not declare`,
+          );
+        }
+        return {
+          name: entryName,
+          comment: entry?.comment ?? "",
+          code: (entry?.code ?? "")
+            .replaceAll('"dashkit-', '"{{name}}-')
+            // The site's sender; a project sets its own onboarded domain.
+            .replaceAll("@dashkit.dev", "@example.com"),
+        };
+      });
+    const bindings = fromConfig("env", addon.bindings);
     const env = (addon.env ?? []).map((variable) => {
       const entry = secrets.get(variable);
       if (entry === undefined) {
@@ -391,6 +401,8 @@ export function buildRegistry(sources: RegistrySources): Registry {
       items: [...new Set([...computed.items, ...(addon.items ?? [])])].toSorted(),
       scripts: addon.scripts ?? {},
       bindings,
+      triggers: fromConfig("triggers", addon.triggers),
+      exports: fromConfig("exports", addon.exports),
       env,
       notes: addon.notes,
       replaces: [...(addon.replaces ?? [])],

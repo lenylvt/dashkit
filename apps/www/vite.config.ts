@@ -10,6 +10,7 @@ import outtrueStrict from "outtrue/configs/strict.json" with { type: "json" };
 import { defineConfig, lazyPlugins } from "vite-plus";
 
 import { apiFeatures } from "./vite/api-features";
+import { workerParts } from "./vite/worker-parts";
 
 const DESIGN_SYSTEM = "src/web/design-system";
 
@@ -32,6 +33,8 @@ export default defineConfig({
     tailwindcss(),
     // Mounts each src/api/features/<name>/routes.ts at /api/<name> (src/api/features.gen.ts).
     apiFeatures(),
+    // Composes src/api/worker/*.ts into the Worker's handlers and exports src/api/classes/*.ts.
+    workerParts(),
     // The Workers runtime (cloudflare.config.ts) is for dev and build; Vitest calls the Hono app directly (app.request).
     ...(process.env.VITEST ? [] : [cloudflare()]),
   ]),
@@ -63,7 +66,7 @@ export default defineConfig({
       ".claude/**",
       ".cloudflare/**",
       "src/web/route-tree.gen.ts",
-      "src/api/features.gen.ts",
+      "src/api/*.gen.ts",
       "src/web/features/site/site-catalog.gen.json",
     ],
     sortPackageJson: true,
@@ -90,7 +93,7 @@ export default defineConfig({
       ".claude/**",
       ".cloudflare/**",
       "src/web/route-tree.gen.ts",
-      "src/api/features.gen.ts",
+      "src/api/*.gen.ts",
       "src/web/features/site/site-catalog.gen.json",
     ],
     rules: {

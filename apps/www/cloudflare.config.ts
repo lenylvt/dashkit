@@ -1,6 +1,8 @@
 import { bindings, defineConfig } from "cf/config";
 
-import * as entrypoint from "./src/api/index.ts" with { type: "cf-worker" };
+// Written by the build from src/api/index.ts (HTTP), src/api/worker (cron, queues, mail) and
+// src/api/classes (Durable Objects, Workflows).
+import * as entrypoint from "./src/api/worker.gen.ts" with { type: "cf-worker" };
 
 // The Worker is named exactly after the repository. Every resource a binding points to (D1, KV, R2,
 // Queues…) is named "<name>-<purpose>", such as "PROJECT_NAME-db"; bindings stay short ("DB").
@@ -34,6 +36,10 @@ export default defineConfig({
       // Writes per person or address: 60 a minute stops a runaway script, not a person.
       API_RATE_LIMIT: bindings.rateLimit({ namespace: "1001", simple: { limit: 60, period: 60 } }),
     },
+    // What invokes the Worker besides HTTP: queue consumers, cron schedules, inbound mail.
+    triggers: [],
+    // The classes src/api/classes exports: Durable Objects and Workflows.
+    exports: {},
     assets: {
       notFoundHandling: "single-page-application",
       // Only /api reaches the Worker; every other path is the React app.

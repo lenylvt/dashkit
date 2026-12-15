@@ -18,7 +18,10 @@ export const ITEM_KINDS = [
 
 export const registryFileSchema = z.object({ path: z.string(), content: z.string() });
 
-/** One binding in cloudflare.config.ts: `NAME: <code>,` under its comment. */
+/**
+ * One entry of the Worker in cloudflare.config.ts under its comment: a binding (`NAME: <code>,`), a
+ * trigger (named `queue:jobs`, its code the whole object) or an exported class (`Name: <code>,`).
+ */
 export const bindingSchema = z.object({ name: z.string(), comment: z.string(), code: z.string() });
 
 /** One line of .dev.vars.example, under its comment. */
@@ -38,6 +41,10 @@ export const registryItemSchema = z.object({
   devDependencies: z.record(z.string(), z.string()),
   scripts: z.record(z.string(), z.string()),
   bindings: z.array(bindingSchema),
+  /** Queue consumers, cron schedules and mail addresses that invoke the Worker. */
+  triggers: z.array(bindingSchema),
+  /** Durable Object and Workflow classes the Worker exports. */
+  exports: z.array(bindingSchema),
   env: z.array(envVarSchema),
   /** What an agent must know once it is installed: one line in the project's CLAUDE.md. */
   notes: z.string(),

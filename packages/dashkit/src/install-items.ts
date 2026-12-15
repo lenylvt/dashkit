@@ -122,7 +122,7 @@ const commented = (comment: string, prefix: string, entry: string) => [
     .split("\n")
     .filter((line) => line !== "")
     .map((line) => `${prefix}${line}`),
-  entry,
+  ...entry.split("\n"),
 ];
 
 function localValue(name: string, localEnv: Record<string, string>) {
@@ -161,14 +161,36 @@ function writeSharedFiles(
     )}\n`;
   });
 
-  const bindings = installed.flatMap((item) => item.bindings);
-  updateFile(projectDir, "cloudflare.config.ts", (source) =>
+  const configBlock = (
+    source: string,
+    block: "bindings" | "triggers" | "exports",
+    entries: ReadonlyArray<{ name: string; comment: string; code: string }>,
+  ) =>
     replaceManagedBlock(
       source,
-      "bindings",
-      bindings.flatMap(({ name, comment, code }) =>
-        commented(comment, "// ", `${name}: ${fillPlaceholders(code, placeholders)},`),
+      block,
+      entries.flatMap(({ name, comment, code }) => {
+        const filled = fillPlaceholders(code, placeholders);
+        return commented(
+          comment,
+          "// ",
+          block === "triggers" ? `${filled},` : `${name}: ${filled},`,
+        );
+      }),
+    );
+  updateFile(projectDir, "cloudflare.config.ts", (source) =>
+    configBlock(
+      configBlock(
+        configBlock(
+          source,
+          "bindings",
+          installed.flatMap((item) => item.bindings),
+        ),
+        "triggers",
+        installed.flatMap((item) => item.triggers),
       ),
+      "exports",
+      installed.flatMap((item) => item.exports),
     ),
   );
 

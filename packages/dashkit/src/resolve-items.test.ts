@@ -15,6 +15,8 @@ const item = (name: string, items: Array<string> = []): RegistryItem => ({
   devDependencies: {},
   scripts: {},
   bindings: [],
+  triggers: [],
+  exports: [],
   env: [],
   notes: "",
   replaces: [],

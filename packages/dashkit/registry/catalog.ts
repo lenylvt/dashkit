@@ -5,7 +5,11 @@
  */
 
 /** Written by a build plugin in every project: items may import them, nobody ships them. */
-export const GENERATED = ["src/web/route-tree.gen.ts", "src/api/features.gen.ts"];
+export const GENERATED = [
+  "src/web/route-tree.gen.ts",
+  "src/api/features.gen.ts",
+  "src/api/worker.gen.ts",
+];
 
 /**
  * Each project has its own (from template/, filled in by the CLI): items may import them, and the
@@ -67,6 +71,8 @@ export const CORE_ROOTS = [
   "src/api/index.ts",
   "src/api/index.test.ts",
   "src/api/lib/app-env.ts",
+  "src/api/lib/worker-part.ts",
+  "src/api/lib/worker-part.test.ts",
   "src/api/lib/validate.ts",
 ];
 
@@ -108,6 +114,10 @@ type AddonManifest = {
   items?: ReadonlyArray<string>;
   /** Bindings it adds, by name: their code and comment are read from apps/www's cloudflare.config.ts. */
   bindings?: ReadonlyArray<string>;
+  /** Triggers it adds, by triggerKey (`queue:jobs`, `scheduled:0 3 * * *`), read from apps/www's config. */
+  triggers?: ReadonlyArray<string>;
+  /** Classes it exports (Durable Objects, Workflows), by name, read from apps/www's config. */
+  exports?: ReadonlyArray<string>;
   /** Secrets for .dev.vars, by name: their comment is read from apps/www's .dev.vars.example. */
   env?: ReadonlyArray<string>;
   scripts?: Record<string, string>;
