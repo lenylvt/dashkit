@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, isNotNull, isNull, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, isNotNull, isNull, sql, sum } from "drizzle-orm";
 import type { SQLWrapper } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 
@@ -52,6 +52,23 @@ export async function listProjects(db: Db, query: ProjectListQuery) {
     db.$count(project, where),
   ]);
   return { items, total };
+}
+
+/** How many projects stand in each status, and their budgets added up. */
+export async function summarizeProjects(db: Db) {
+  const rows = await db
+    .select({ status: project.status, count: count(), budget: sum(project.budget).mapWith(Number) })
+    .from(project)
+    .where(isNull(project.deletedAt))
+    .groupBy(project.status);
+  const countOf = (status: (typeof project.status.enumValues)[number]) =>
+    rows.find((row) => row.status === status)?.count ?? 0;
+  return {
+    active: countOf("active"),
+    paused: countOf("paused"),
+    done: countOf("done"),
+    totalBudget: rows.reduce((total, row) => total + (row.budget || 0), 0),
+  };
 }
 
 export async function getProject(db: Db, id: string) {

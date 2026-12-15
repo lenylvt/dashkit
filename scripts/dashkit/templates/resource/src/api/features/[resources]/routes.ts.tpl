@@ -12,6 +12,7 @@ import {
   get«Resource»,
   list«Resources»,
   restore«Resource»,
+  summarize«Resources»,
   update«Resource»,
 } from "./service";
 
@@ -21,6 +22,8 @@ export const «resource»Routes = new Hono<SignedInEnv>()
   .get("/", validate("query", «resource»ListQuerySchema), async (c) =>
     c.json(await list«Resources»(createDb(c.env.DB), c.req.valid("query"))),
   )
+  // Before /:id, which would take "summary" for an id.
+  .get("/summary", async (c) => c.json(await summarize«Resources»(createDb(c.env.DB))))
   .get("/:id", async (c) => c.json(await get«Resource»(createDb(c.env.DB), c.req.param("id"))))
   .post("/", validate("json", «resource»InputSchema), async (c) =>
     c.json(await create«Resource»(createDb(c.env.DB), c.req.valid("json"), c.get("user").id), 201),

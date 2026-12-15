@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, isNotNull, isNull, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, isNotNull, isNull, sql, sum } from "drizzle-orm";
 import type { SQLWrapper } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 
@@ -52,6 +52,23 @@ export async function list«Resources»(db: Db, query: «Resource»ListQuery) {
     db.$count(«resource», where),
   ]);
   return { items, total };
+}
+
+/** How many «resources» stand in each status, and their budgets added up. */
+export async function summarize«Resources»(db: Db) {
+  const rows = await db
+    .select({ status: «resource».status, count: count(), budget: sum(«resource».budget).mapWith(Number) })
+    .from(«resource»)
+    .where(isNull(«resource».deletedAt))
+    .groupBy(«resource».status);
+  const countOf = (status: (typeof «resource».status.enumValues)[number]) =>
+    rows.find((row) => row.status === status)?.count ?? 0;
+  return {
+    active: countOf("active"),
+    paused: countOf("paused"),
+    done: countOf("done"),
+    totalBudget: rows.reduce((total, row) => total + (row.budget || 0), 0),
+  };
 }
 
 export async function get«Resource»(db: Db, id: string) {

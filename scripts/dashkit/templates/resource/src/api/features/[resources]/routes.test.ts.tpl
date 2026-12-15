@@ -122,6 +122,13 @@ describe("«resources»", () => {
     expect(await listNames("query=dawn")).toEqual(["Dawn"]);
   });
 
+  test("add up by status, leaving deleted ones out", async () => {
+    const response = await send("/api/«resources»/summary", "GET");
+
+    // Apollo (paused, 1200.5), borealis, Cassini, 100% done (active), Dawn (active, restored).
+    expect(await response.json()).toEqual({ active: 4, paused: 1, done: 0, totalBudget: 1200.5 });
+  });
+
   test("answer 404 for a «resource» that doesn't exist", async () => {
     const response = await send("/api/«resources»/missing", "PATCH", { name: "Ghost" });
 

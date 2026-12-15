@@ -12,6 +12,7 @@ import {
   getProject,
   listProjects,
   restoreProject,
+  summarizeProjects,
   updateProject,
 } from "./service";
 
@@ -21,6 +22,8 @@ export const projectRoutes = new Hono<SignedInEnv>()
   .get("/", validate("query", projectListQuerySchema), async (c) =>
     c.json(await listProjects(createDb(c.env.DB), c.req.valid("query"))),
   )
+  // Before /:id, which would take "summary" for an id.
+  .get("/summary", async (c) => c.json(await summarizeProjects(createDb(c.env.DB))))
   .get("/:id", async (c) => c.json(await getProject(createDb(c.env.DB), c.req.param("id"))))
   .post("/", validate("json", projectInputSchema), async (c) =>
     c.json(await createProject(createDb(c.env.DB), c.req.valid("json"), c.get("user").id), 201),

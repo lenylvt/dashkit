@@ -25,6 +25,12 @@ export function «resources»Query(query: «Resource»ListQuery) {
   });
 }
 
+/** How many «resources» stand in each status, and their total budget. */
+export const «resource»SummaryQuery = queryOptions({
+  queryKey: [...«resource»Keys.all, "summary"] as const,
+  queryFn: () => readResponse(api.api.«resources».summary.$get()),
+});
+
 export function «resource»Query(id: string) {
   return queryOptions({
     queryKey: «resource»Keys.detail(id),

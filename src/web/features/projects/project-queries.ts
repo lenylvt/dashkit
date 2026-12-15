@@ -25,6 +25,12 @@ export function projectsQuery(query: ProjectListQuery) {
   });
 }
 
+/** How many projects stand in each status, and their total budget. */
+export const projectSummaryQuery = queryOptions({
+  queryKey: [...projectKeys.all, "summary"] as const,
+  queryFn: () => readResponse(api.api.projects.summary.$get()),
+});
+
 export function projectQuery(id: string) {
   return queryOptions({
     queryKey: projectKeys.detail(id),
