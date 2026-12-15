@@ -1,0 +1,1406 @@
+{
+  "items": [
+    {
+      "name": "accordion",
+      "kind": "component",
+      "title": "Accordion",
+      "description": "`Accordion.Root` > `Accordion.Item` > `Accordion.Trigger` + `Accordion.Panel`; sections that open one at a time (FAQ, settings groups).",
+      "needs": [],
+      "packages": [
+        "@base-ui/react",
+        "react"
+      ],
+      "bindings": [],
+      "secrets": [],
+      "events": [],
+      "files": 1
+    },
+    {
+      "name": "ai",
+      "kind": "addon",
+      "title": "AI",
+      "description": "Workers AI through AI Gateway: POST /api/ai/chat streams the assistant's answer as plain text, and useAiChat() shows it as it is written, with stop and retry. Signed-in and rate-limited; one constant picks the model.",
+      "needs": [
+        "auth",
+        "db",
+        "rate-limit"
+      ],
+      "packages": [
+        "hono",
+        "zod",
+        "react"
+      ],
+      "bindings": [
+        "AI",
+        "AI_GATEWAY"
+      ],
+      "secrets": [],
+      "events": [],
+      "files": 7
+    },
+    {
+      "name": "alert-dialog",
+      "kind": "component",
+      "title": "AlertDialog",
+      "description": "`AlertDialog.Root` > `AlertDialog.Trigger` + `AlertDialog.Popup` > `AlertDialog.Title`, `AlertDialog.Description`, `AlertDialog.Footer` with `AlertDialog.Close`; confirms only what cannot be undone. Everything else acts at once with Undo.",
+      "needs": [],
+      "packages": [
+        "@base-ui/react",
+        "react"
+      ],
+      "bindings": [],
+      "secrets": [],
+      "events": [],
+      "files": 1
+    },
+    {
+      "name": "analytics",
+      "kind": "addon",
+      "title": "Analytics",
+      "description": "Workers Analytics Engine: track(env, { name, who, value }) records a product event and recordRequests times each request by route, without blocking the response. Query both with SQL.",
+      "needs": [],
+      "packages": [
+        "hono"
+      ],
+      "bindings": [
+        "EVENTS"
+      ],
+      "secrets": [],
+      "events": [],
+      "files": 2
+    },
+    {
+      "name": "auth",
+      "kind": "addon",
+      "title": "Accounts",
+      "description": "Better Auth with no passwords: an emailed sign-in link, then passkeys. The first account is the owner's (OWNER_EMAIL) and becomes the admin; admins invite the others. Account page, sign-out in ⌘K, sessions cached in a cookie.",
+      "needs": [
+        "alert-dialog",
+        "banner",
+        "button",
+        "db",
+        "focused-page",
+        "format-date",
+        "forms",
+        "mail",
+        "rate-limit",
+        "resources",
+        "separator"
+      ],
+      "packages": [
+        "hono",
+        "@better-auth/passkey",
+        "better-auth",
+        "drizzle-orm",
+        "@tanstack/react-query",
+        "zod",
+        "react",
+        "@tanstack/react-router"
+      ],
+      "bindings": [],
+      "secrets": [
+        "BETTER_AUTH_SECRET",
+        "OWNER_EMAIL"
+      ],
+      "events": [],
+      "files": 31
+    },
+    {
+      "name": "autocomplete",
+      "kind": "component",
+      "title": "Autocomplete",
+      "description": "Free text with suggestions as you type. Use Combobox to force a value from the list.",
+      "needs": [],
+      "packages": [
+        "@base-ui/react"
+      ],
+      "bindings": [],
+      "secrets": [],
+      "events": [],
+      "files": 1
+    },
+    {
+      "name": "avatar",
+      "kind": "component",
+      "title": "Avatar",
+      "description": "A person's picture, or their initials. Use AvatarGroup for several people.",
+      "needs": [],
+      "packages": [
+        "@base-ui/react"
+      ],
+      "bindings": [],
+      "secrets": [],
+      "events": [],
+      "files": 1
+    },
+    {
+      "name": "avatar-group",
+      "kind": "component",
+      "title": "AvatarGroup",
+      "description": "Overlapping avatars with a \"+N\" count of the rest.",
+      "needs": [
+        "avatar"
+      ],
+      "packages": [],
+      "bindings": [],
+      "secrets": [],
+      "events": [],
+      "files": 1
+    },
+    {
+      "name": "badge",
+      "kind": "component",
+      "title": "Badge",
+      "description": "A short mono label for a category or status (Design, Code, Beta); never a button.",
+      "needs": [],
+      "packages": [
+        "react"
+      ],
+      "bindings": [],
+      "secrets": [],
+      "events": [],
+      "files": 1
+    },
+    {
+      "name": "banner",
+      "kind": "component",
+      "title": "Banner",
+      "description": "A message that stays in the page about its state (info, success, warning, danger), with an action and an optional close. For the outcome of an action, use Toast.  Built on `Card`, so it shares its surface, ring and radii.",
+      "needs": [],
+      "packages": [
+        "react"
+      ],
+      "bindings": [],
+      "secrets": [],
+      "events": [],
+      "files": 1
+    },
+    {
+      "name": "bot-protection",
+      "kind": "addon",
+      "title": "Bot protection",
+      "description": "Cloudflare Turnstile: the Turnstile component proves a person is behind a public form without a puzzle, requireTurnstile checks the proof on the server. Starts on Cloudflare's test keys.",
+      "needs": [
+        "turnstile"
+      ],
+      "packages": [
+        "hono",
+        "zod",
+        "@tanstack/react-query"
+      ],
+      "bindings": [
+        "TURNSTILE_SITE_KEY"
+      ],
+      "secrets": [
+        "TURNSTILE_SECRET_KEY"
+      ],
+      "events": [],
+      "files": 5
+    },
+    {
+      "name": "button",
+      "kind": "component",
+      "title": "Button",
+      "description": "Runs an action, with a label. `variant` primary (the one main action) | secondary | ghost (toolbars, rows) | danger; `icon`, `trailingIcon`, `hotkey` (key caps + aria-keyshortcuts); `status` idle | pending | success with `pendingLabel` / `successLabel` swaps the label in place; `disabledReason` explains a disabled button. Use IconButton for an icon alone, Link to navigate.",
+      "needs": [
+        "text-swap"
+      ],
+      "packages": [
+        "@base-ui/react",
+        "@tanstack/react-hotkeys",
+        "react"
+      ],
+      "bindings": [],
+      "secrets": [],
+      "events": [],
+      "files": 1
+    },
+    {
+      "name": "cache",
+      "kind": "addon",
+      "title": "Cache",
+      "description": "Workers KV behind cached(kv, key, { schema, ttlSeconds, load }): a costly read served from KV, checked by its schema, loaded again on a miss or after forget().",
+      "needs": [],
+      "packages": [
+        "zod"
+      ],
+      "bindings": [
+        "CACHE"
+      ],
+      "secrets": [],
+      "events": [],
+      "files": 2
+    },
+    {
+      "name": "calendar",
+      "kind": "component",
+      "title": "Calendar",
+      "description": "A month of days for the reader's locale (week start, names): one date, or `mode=\"range\"` for a start and an end with the days between shaded (`months={2}` shows two months from 640px). Arrow keys by day and week, Page Up and Down by month, today marked with a dot. In a form, use DatePicker.",
+      "needs": [
+        "calendar-dates"
+      ],
+      "packages": [
+        "@base-ui/react",
+        "react"
+      ],
+      "bindings": [],
+      "secrets": [],
+      "events": [],
+      "files": 1
+    },
+    {
+      "name": "calendar-dates",
+      "kind": "component",
+      "title": "calendarDates",
+      "description": "The date math behind Calendar (days and months added, the 6-week grid, the reader's week start) and the `DateRange` type.",
+      "needs": [],
+      "packages": [],
+      "bindings": [],
+      "secrets": [],
+      "events": [],
+      "files": 1
+    },
+    {
+      "name": "charts",
+      "kind": "addon",
+      "title": "Charts",
+      "description": "bklit's charts (MIT) on the design system: line, area, bar, donut, rings, funnel, sparklines, candlestick, live line, profit and loss, particle line, composed, waterfall, box plot, scatter, heatmap, radar, radial, gauge, sunburst, sankey, gantt and choropleth, with grid, axes, hover tooltip and legend, five colour-blind-checked series colours in light and dark, and ChartFrame's table view beside every chart.",
+      "needs": [
+        "format-date"
+      ],
+      "packages": [
+        "react",
+        "d3-shape",
+        "motion",
+        "react-dom",
+        "d3-scale",
+        "d3-array",
+        "d3-geo",
+        "@base-ui/react",
+        "d3-sankey"
+      ],
+      "bindings": [],
+      "secrets": [],
+      "events": [],
+      "files": 279
+    },
+    {
+      "name": "checkbox",
+      "kind": "component",
+      "title": "Checkbox",
+      "description": "One choice saved with a form, with its visible label and an optional description. Use CheckboxGroup for several, Switch for a setting that applies at once.",
+      "needs": [],
+      "packages": [
+        "@base-ui/react",
+        "motion",
+        "react"
+      ],
+      "bindings": [],
+      "secrets": [],
+      "events": [],
+      "files": 1
+    },
+    {
+      "name": "checkbox-group",
+      "kind": "component",
+      "title": "CheckboxGroup",
+      "description": "Several options picked together under one visible question.",
+      "needs": [
+        "checkbox"
+      ],
+      "packages": [
+        "@base-ui/react",
+        "react"
+      ],
+      "bindings": [],
+      "secrets": [],
+      "events": [],
+      "files": 1
+    },
+    {
+      "name": "chip",
+      "kind": "component",
+      "title": "Chip",
+      "description": "A removable pill (an active filter, a value that can be taken back), its × named \"Remove …\". Use Badge for a status that cannot be removed, TagInput for tags typed into a field.",
+      "needs": [
+        "chip-style"
+      ],
+      "packages": [
+        "@base-ui/react"
+      ],
+      "bindings": [],
+      "secrets": [],
+      "events": [],
+      "files": 1
+    },
+    {
+      "name": "code-block",
+      "kind": "component",
+      "title": "CodeBlock",
+      "description": "A command or a short snippet in mono with a CopyButton, scrolling sideways when long (install commands, API keys, config). Prose code goes in `.typeset`.",
+      "needs": [
+        "copy-button"
+      ],
+      "packages": [],
+      "bindings": [],
+      "secrets": [],
+      "events": [],
+      "files": 1
+    },
+    {
+      "name": "collapsible",
+      "kind": "component",
+      "title": "Collapsible",
+      "description": "`Collapsible.Root` > `Collapsible.Trigger` + `Collapsible.Panel`; one section that opens and closes. Use Accordion for a list of sections.",
+      "needs": [],
+      "packages": [
+        "@base-ui/react",
+        "react"
+      ],
+      "bindings": [],
+      "secrets": [],
+      "events": [],
+      "files": 1
+    },
+    {
+      "name": "combobox",
+      "kind": "component",
+      "title": "Combobox",
+      "description": "Picks one value from a long list by typing to filter it. Use Select for a short list, Autocomplete for free text.",
+      "needs": [
+        "combobox-popup",
+        "field"
+      ],
+      "packages": [
+        "@base-ui/react"
+      ],
+      "bindings": [],
+      "secrets": [],
+      "events": [],
+      "files": 1
+    },
+    {
+      "name": "combobox-popup",
+      "kind": "component",
+      "title": "ComboboxPopup",
+      "description": "The filtered list shared by Combobox and TagInput; internal to them.",
+      "needs": [],
+      "packages": [
+        "@base-ui/react"
+      ],
+      "bindings": [],
+      "secrets": [],
+      "events": [],
+      "files": 1
+    },
+    {
+      "name": "context-menu",
+      "kind": "component",
+      "title": "ContextMenu",
+      "description": "`ContextMenu.Root` > `ContextMenu.Trigger` (an area) + `ContextMenu.Popup` > `ContextMenu.Item`, `CheckboxItem`, `Group` + `GroupLabel`, `Separator`, `SubmenuRoot` + `SubmenuTrigger` (the Menu items); right click and long press, appears at once. Repeats actions found in a Menu button.",
+      "needs": [
+        "menu"
+      ],
+      "packages": [
+        "@base-ui/react",
+        "react"
+      ],
+      "bindings": [],
+      "secrets": [],
+      "events": [],
+      "files": 1
+    },
+    {
+      "name": "copy-button",
+      "kind": "component",
+      "title": "CopyButton",
+      "description": "Copies a value and confirms in place (copy icon swaps to a check, tooltip says \"Copied\").",
+      "needs": [
+        "use-clipboard"
+      ],
+      "packages": [],
+      "bindings": [],
+      "secrets": [],
+      "events": [],
+      "files": 1
+    },
+    {
+      "name": "cron",
+      "kind": "addon",
+      "title": "Scheduled tasks",
+      "description": "Cron triggers that run typed tasks: each task names its schedule, runs beside the others, and a failure shows in the logs. Ships a nightly purge of expired sessions and sign-in links.",
+      "needs": [
+        "auth",
+        "db"
+      ],
+      "packages": [
+        "drizzle-orm"
+      ],
+      "bindings": [],
+      "secrets": [],
+      "events": [
+        "scheduled:0 3 * * *"
+      ],
+      "files": 5
+    },
+    {
+      "name": "data-table",
+      "kind": "component",
+      "title": "DataTable",
+      "description": "Records in sortable columns (sort kept in the URL), selectable rows with bulk actions, a Menu per row, the four states (skeleton rows, empty, error, rows), virtualized past 100 rows. For a few rows with a name and details, use List. Sits in a `Card.Panel padding=\"none\"`, whose background its sticky header matches.  Columns have fixed widths (`width`: fill, small, medium), so scrolling never resizes them; cells truncate.",
+      "needs": [
+        "button",
+        "checkbox",
+        "data-table-skeleton",
+        "virtual-rows"
+      ],
+      "packages": [
+        "react"
+      ],
+      "bindings": [],
+      "secrets": [],
+      "events": [],
+      "files": 1
+    },
+    {
+      "name": "data-table-skeleton",
+      "kind": "component",
+      "title": "DataTableSkeleton",
+      "description": "The loading state of a DataTable, shaped like it; internal to DataTable.",
+      "needs": [],
+      "packages": [],
+      "bindings": [],
+      "secrets": [],
+      "events": [],
+      "files": 1
+    },
+    {
+      "name": "date-picker",
+      "kind": "component",
+      "title": "DatePicker",
+      "description": "A date in a form: a field showing it in the reader's locale, opening a Calendar that closes once it is picked; `mode=\"range\"` for a span (a flight out and back, a stay), shown as \"Dec 3 – 10, 2026\".",
+      "needs": [
+        "calendar",
+        "format-date"
+      ],
+      "packages": [
+        "@base-ui/react",
+        "react"
+      ],
+      "bindings": [],
+      "secrets": [],
+      "events": [],
+      "files": 1
+    },
+    {
+      "name": "db",
+      "kind": "addon",
+      "title": "Database",
+      "description": "D1 (SQLite at the edge) through Drizzle: one table file per feature, migrations generated by drizzle-kit, API tests on a real D1 in workerd.",
+      "needs": [],
+      "packages": [
+        "drizzle-orm",
+        "zod"
+      ],
+      "bindings": [
+        "DB"
+      ],
+      "secrets": [],
+      "events": [],
+      "files": 6
+    },
+    {
+      "name": "dialog",
+      "kind": "component",
+      "title": "Dialog",
+      "description": "`Dialog.Root` > `Dialog.Trigger` + `Dialog.Popup` > `Dialog.Title`, `Dialog.Description`, `Dialog.Footer` with `Dialog.Close`; a focused task over the page. Use Drawer to keep the page in view, AlertDialog only to confirm what cannot be undone.",
+      "needs": [],
+      "packages": [
+        "@base-ui/react",
+        "react"
+      ],
+      "bindings": [],
+      "secrets": [],
+      "events": [],
+      "files": 1
+    },
+    {
+      "name": "drawer",
+      "kind": "component",
+      "title": "Drawer",
+      "description": "`Drawer.Root` > `Drawer.Trigger` + `Drawer.Popup` > `Drawer.Title`, `Drawer.Description`, `Drawer.Close`; a side panel, swipe to close. `side=\"start\"` for a side panel of filters or details.",
+      "needs": [],
+      "packages": [
+        "@base-ui/react",
+        "react"
+      ],
+      "bindings": [],
+      "secrets": [],
+      "events": [],
+      "files": 1
+    },
+    {
+      "name": "enter",
+      "kind": "component",
+      "title": "Enter",
+      "description": "`Enter.Group order={n}` and `Enter.Words text`, split and stagger for an entrance that is the point (hero, empty-state headline, first step): groups 100ms apart, words 80ms. Never on routine screens.",
+      "needs": [],
+      "packages": [
+        "react"
+      ],
+      "bindings": [],
+      "secrets": [],
+      "events": [],
+      "files": 1
+    },
+    {
+      "name": "field",
+      "kind": "component",
+      "title": "Field",
+      "description": "`Field.Root` > `Field.Label`, an Input, `Field.Description`, `Field.Error`; ties label, help and error to the control.  Shakes once when it turns invalid (Error state shake), next to its error text.",
+      "needs": [],
+      "packages": [
+        "@base-ui/react",
+        "react"
+      ],
+      "bindings": [],
+      "secrets": [],
+      "events": [],
+      "files": 1
+    },
+    {
+      "name": "fieldset",
+      "kind": "component",
+      "title": "Fieldset",
+      "description": "`Fieldset.Root` > `Fieldset.Legend`, then Fields; groups related fields under one visible name.",
+      "needs": [],
+      "packages": [
+        "@base-ui/react",
+        "react"
+      ],
+      "bindings": [],
+      "secrets": [],
+      "events": [],
+      "files": 1
+    },
+    {
+      "name": "file-dropzone",
+      "kind": "component",
+      "title": "FileDropzone",
+      "description": "Drop or choose files, then each upload with its Progress and cancel, retry or remove; the feature uploads and passes progress back.",
+      "needs": [
+        "button",
+        "progress"
+      ],
+      "packages": [
+        "@base-ui/react",
+        "react"
+      ],
+      "bindings": [],
+      "secrets": [],
+      "events": [],
+      "files": 1
+    },
+    {
+      "name": "filter-bar",
+      "kind": "component",
+      "title": "FilterBar",
+      "description": "Narrows a DataTable or List: search with a clear button, filter controls (Select, Combobox, ToggleGroup with hidden labels), a Chip per filter in effect and \"Clear filters\". The URL holds every value.",
+      "needs": [
+        "button",
+        "chip",
+        "input"
+      ],
+      "packages": [
+        "react"
+      ],
+      "bindings": [],
+      "secrets": [],
+      "events": [],
+      "files": 1
+    },
+    {
+      "name": "focused-page",
+      "kind": "component",
+      "title": "FocusedPage",
+      "description": "A page with one task and no navigation (sign in, first account, accept an invite): the mark, a title, the form in a card, one way out below. Pages with navigation sit in AppShell instead.",
+      "needs": [],
+      "packages": [
+        "react"
+      ],
+      "bindings": [],
+      "secrets": [],
+      "events": [],
+      "files": 1
+    },
+    {
+      "name": "form",
+      "kind": "component",
+      "title": "Form",
+      "description": "The `<form>` around Fields: shows the errors it is given, focuses the first invalid field, Enter submits.",
+      "needs": [],
+      "packages": [
+        "@base-ui/react",
+        "react"
+      ],
+      "bindings": [],
+      "secrets": [],
+      "events": [],
+      "files": 1
+    },
+    {
+      "name": "forms",
+      "kind": "system",
+      "title": "Forms",
+      "description": "useAppForm: TanStack Form with the design system's fields (text, text area, number, select, checkbox, date), errors shown after the first submit, focus on the first invalid field.",
+      "needs": [
+        "button",
+        "checkbox",
+        "date-picker",
+        "field",
+        "form",
+        "input",
+        "number-field",
+        "textarea"
+      ],
+      "packages": [
+        "@tanstack/react-form",
+        "react"
+      ],
+      "bindings": [],
+      "secrets": [],
+      "events": [],
+      "files": 14
+    },
+    {
+      "name": "input",
+      "kind": "component",
+      "title": "Input",
+      "description": "A one-line text field, with an optional icon and trailing content; inside Field for its label and error. For a number use NumberField, a value from a list Combobox, suggestions Autocomplete, a one-time code OtpField.",
+      "needs": [],
+      "packages": [
+        "@base-ui/react",
+        "react"
+      ],
+      "bindings": [],
+      "secrets": [],
+      "events": [],
+      "files": 1
+    },
+    {
+      "name": "jobs",
+      "kind": "addon",
+      "title": "Background jobs",
+      "description": "Cloudflare Queues behind enqueue(env.JOBS, name, payload): the payload is checked by the job's Zod schema, the job runs after the response, retried with a growing delay (30s to an hour), then parked in a dead letter queue. Sending mail is the first job.",
+      "needs": [
+        "mail"
+      ],
+      "packages": [
+        "zod"
+      ],
+      "bindings": [
+        "JOBS"
+      ],
+      "secrets": [],
+      "events": [
+        "queue:jobs"
+      ],
+      "files": 6
+    },
+    {
+      "name": "list",
+      "kind": "component",
+      "title": "List",
+      "description": "`List.Root` > `List.Row` (leading, title or `List.RowLink`, description, meta, action; `descriptionOverflow=\"wrap\"` when the description is what the reader came for); rows that touch, the whole row clickable when its title is a RowLink. For columns, sorting or selection, use DataTable.",
+      "needs": [],
+      "packages": [
+        "@tanstack/react-router",
+        "react"
+      ],
+      "bindings": [],
+      "secrets": [],
+      "events": [],
+      "files": 1
+    },
+    {
+      "name": "mail",
+      "kind": "addon",
+      "title": "Mail",
+      "description": "Cloudflare Email Service through the EMAIL binding: sendMail(env, { to, subject, text, html }). Locally each email is written to a file and the dev server prints where.",
+      "needs": [],
+      "packages": [],
+      "bindings": [
+        "EMAIL",
+        "MAIL_FROM"
+      ],
+      "secrets": [],
+      "events": [],
+      "files": 1
+    },
+    {
+      "name": "menu",
+      "kind": "component",
+      "title": "Menu",
+      "description": "`Menu.Root` > `Menu.Trigger` + `Menu.Popup` > `Menu.Item`, `Menu.CheckboxItem`, `Menu.Group` + `Menu.GroupLabel`, `Menu.Separator`, nested `Menu.SubmenuRoot` > `Menu.SubmenuTrigger` + `Menu.Popup side=\"right\"`; actions opened from a button. Use Select to pick a value, ContextMenu for right click, Menubar for File / Edit / View menus.",
+      "needs": [],
+      "packages": [
+        "@base-ui/react",
+        "@tanstack/react-hotkeys",
+        "react"
+      ],
+      "bindings": [],
+      "secrets": [],
+      "events": [],
+      "files": 1
+    },
+    {
+      "name": "menubar",
+      "kind": "component",
+      "title": "Menubar",
+      "description": "`Menubar.Root` > `Menu.Root` > `Menubar.Trigger` + `Menu.Popup`; File / Edit / View menus of a desktop-style app. Most apps need a Menu button instead.",
+      "needs": [],
+      "packages": [
+        "@base-ui/react",
+        "react"
+      ],
+      "bindings": [],
+      "secrets": [],
+      "events": [],
+      "files": 1
+    },
+    {
+      "name": "meter",
+      "kind": "component",
+      "title": "Meter",
+      "description": "A measurement in a known range (storage used), with label and value. Use Progress for a task.",
+      "needs": [
+        "track"
+      ],
+      "packages": [
+        "@base-ui/react"
+      ],
+      "bindings": [],
+      "secrets": [],
+      "events": [],
+      "files": 1
+    },
+    {
+      "name": "navigation-menu",
+      "kind": "component",
+      "title": "NavigationMenu",
+      "description": "`NavigationMenu.Root` > `NavigationMenu.List` > `NavigationMenu.Item` > `NavigationMenu.Trigger` + `NavigationMenu.Content` > `NavigationMenu.Link`; a site's top navigation with panels of links.",
+      "needs": [],
+      "packages": [
+        "@base-ui/react",
+        "react"
+      ],
+      "bindings": [],
+      "secrets": [],
+      "events": [],
+      "files": 1
+    },
+    {
+      "name": "number-field",
+      "kind": "component",
+      "title": "NumberField",
+      "description": "An exact number, typed or stepped with − and +, formatted in the locale. Use Slider for an approximate value in a range.",
+      "needs": [],
+      "packages": [
+        "@base-ui/react"
+      ],
+      "bindings": [],
+      "secrets": [],
+      "events": [],
+      "files": 1
+    },
+    {
+      "name": "otp-field",
+      "kind": "component",
+      "title": "OtpField",
+      "description": "A one-time code, one box per character, paste fills all.",
+      "needs": [],
+      "packages": [
+        "@base-ui/react",
+        "react"
+      ],
+      "bindings": [],
+      "secrets": [],
+      "events": [],
+      "files": 1
+    },
+    {
+      "name": "pagination",
+      "kind": "component",
+      "title": "Pagination",
+      "description": "Previous, next and the page numbers (a pill slides to the current one; \"Page 3 of 12\" on phones). Keep the page in the URL. Under a DataTable or List that is not virtualized.",
+      "needs": [],
+      "packages": [
+        "@base-ui/react",
+        "react"
+      ],
+      "bindings": [],
+      "secrets": [],
+      "events": [],
+      "files": 1
+    },
+    {
+      "name": "popover",
+      "kind": "component",
+      "title": "Popover",
+      "description": "`Popover.Root` > `Popover.Trigger` + `Popover.Popup` > `Popover.Title`, `Popover.Description`; interactive content next to a control. Use Tooltip for a label, Menu for actions, Dialog for a whole task.",
+      "needs": [],
+      "packages": [
+        "@base-ui/react",
+        "react"
+      ],
+      "bindings": [],
+      "secrets": [],
+      "events": [],
+      "files": 1
+    },
+    {
+      "name": "preview-card",
+      "kind": "component",
+      "title": "PreviewCard",
+      "description": "`PreviewCard.Root` > `PreviewCard.Trigger` (a link) + `PreviewCard.Popup`; previews where a link goes on hover or focus. Never the only way to information.",
+      "needs": [],
+      "packages": [
+        "@base-ui/react",
+        "react"
+      ],
+      "bindings": [],
+      "secrets": [],
+      "events": [],
+      "files": 1
+    },
+    {
+      "name": "progress",
+      "kind": "component",
+      "title": "Progress",
+      "description": "How far a task has gone, with label and value; `null` while unknown. Use Meter for a measurement.",
+      "needs": [
+        "track"
+      ],
+      "packages": [
+        "@base-ui/react"
+      ],
+      "bindings": [],
+      "secrets": [],
+      "events": [],
+      "files": 1
+    },
+    {
+      "name": "properties",
+      "kind": "component",
+      "title": "Properties",
+      "description": "`Properties.Root` > `Properties.Item` (label, value; null reads \"Not set\"): the fields of one record on its page, in a `Card.Panel`. Use SettingsSection for settings that apply at once.",
+      "needs": [],
+      "packages": [
+        "react"
+      ],
+      "bindings": [],
+      "secrets": [],
+      "events": [],
+      "files": 1
+    },
+    {
+      "name": "radio-group",
+      "kind": "component",
+      "title": "RadioGroup",
+      "description": "Picks one of a few options that each need a line and a description. Use Select for a short list in a field, SegmentedControl for views.",
+      "needs": [],
+      "packages": [
+        "@base-ui/react",
+        "react"
+      ],
+      "bindings": [],
+      "secrets": [],
+      "events": [],
+      "files": 1
+    },
+    {
+      "name": "rate-limit",
+      "kind": "addon",
+      "title": "Rate limit",
+      "description": "Cloudflare's rate limiting binding behind limitWrites(): 60 writes a minute per person or address, so a runaway script gets 429 instead of filling the database.",
+      "needs": [],
+      "packages": [
+        "hono"
+      ],
+      "bindings": [
+        "API_RATE_LIMIT"
+      ],
+      "secrets": [],
+      "events": [],
+      "files": 1
+    },
+    {
+      "name": "realtime",
+      "kind": "addon",
+      "title": "Realtime",
+      "description": "Durable Objects with WebSocket hibernation: useRealtime(room) keeps a page connected, publish() tells everyone in a room to refetch a query, and each room counts who is in it. Reconnects on its own; only signed-in pages of your own origin get in.",
+      "needs": [
+        "auth",
+        "db"
+      ],
+      "packages": [
+        "hono",
+        "zod",
+        "@tanstack/react-query",
+        "react"
+      ],
+      "bindings": [],
+      "secrets": [],
+      "events": [
+        "RealtimeRoom"
+      ],
+      "files": 7
+    },
+    {
+      "name": "resource",
+      "kind": "generator",
+      "title": "Resource",
+      "description": "dashkit add resource <name>: a table, an API with tests, a list page (search, filters, sort and pages in the URL) and a record page, with optimistic create, edit and delete with Undo.",
+      "needs": [
+        "auth",
+        "badge",
+        "button",
+        "data-table",
+        "db",
+        "dialog",
+        "filter-bar",
+        "format-date",
+        "forms",
+        "menu",
+        "pagination",
+        "properties",
+        "rate-limit",
+        "resources"
+      ],
+      "packages": [
+        "zod",
+        "hono",
+        "drizzle-orm",
+        "drizzle-zod",
+        "@tanstack/react-query",
+        "@tanstack/react-router",
+        "react"
+      ],
+      "bindings": [],
+      "secrets": [],
+      "events": [],
+      "files": 22
+    },
+    {
+      "name": "resources",
+      "kind": "system",
+      "title": "Data",
+      "description": "readResponse and ApiError for typed API calls, useOptimisticMutation (write the cache, roll back with Retry, refetch) and useSearchText (search text in the URL once typing pauses).",
+      "needs": [
+        "use-debounced-value"
+      ],
+      "packages": [
+        "zod",
+        "@tanstack/react-query",
+        "react"
+      ],
+      "bindings": [],
+      "secrets": [],
+      "events": [],
+      "files": 4
+    },
+    {
+      "name": "scroll-area",
+      "kind": "component",
+      "title": "ScrollArea",
+      "description": "A scrolling region with a thin scrollbar that shows while scrolling or hovered.",
+      "needs": [],
+      "packages": [
+        "@base-ui/react",
+        "react"
+      ],
+      "bindings": [],
+      "secrets": [],
+      "events": [],
+      "files": 1
+    },
+    {
+      "name": "semantic-search",
+      "kind": "addon",
+      "title": "Semantic search",
+      "description": "Vectorize with Workers AI embeddings: indexDocuments() stores text by meaning, GET /api/semantic-search?q= finds the closest documents with a score. Signed-in.",
+      "needs": [
+        "ai",
+        "auth",
+        "db"
+      ],
+      "packages": [
+        "hono",
+        "zod"
+      ],
+      "bindings": [
+        "VECTORS"
+      ],
+      "secrets": [],
+      "events": [],
+      "files": 4
+    },
+    {
+      "name": "separator",
+      "kind": "component",
+      "title": "Separator",
+      "description": "A line between two groups, horizontal or vertical. Prefer space; use a line when space alone does not read.",
+      "needs": [],
+      "packages": [
+        "@base-ui/react"
+      ],
+      "bindings": [],
+      "secrets": [],
+      "events": [],
+      "files": 1
+    },
+    {
+      "name": "sheet",
+      "kind": "component",
+      "title": "Sheet",
+      "description": "`Sheet.Root stops=\"full\" | \"half-full\"` > `Sheet.Trigger` + `Sheet.Popup` > `Sheet.Title`, `Sheet.Description`, `Sheet.Close`; a panel rising from the bottom on phones, dragged between stops or down to close. On wide screens use Drawer or Dialog.",
+      "needs": [],
+      "packages": [
+        "@base-ui/react",
+        "react"
+      ],
+      "bindings": [],
+      "secrets": [],
+      "events": [],
+      "files": 1
+    },
+    {
+      "name": "slider",
+      "kind": "component",
+      "title": "Slider",
+      "description": "Picks a number in a range; visible label and formatted value, diamond thumb. Use NumberField for an exact number.",
+      "needs": [
+        "track"
+      ],
+      "packages": [
+        "@base-ui/react"
+      ],
+      "bindings": [],
+      "secrets": [],
+      "events": [],
+      "files": 1
+    },
+    {
+      "name": "stat-card",
+      "kind": "component",
+      "title": "StatCard",
+      "description": "One key number of a dashboard: label, value (NumberChange), change with arrow and good or bad color (`goodDirection`), Reveal while loading. Several in a grid.",
+      "needs": [],
+      "packages": [],
+      "bindings": [],
+      "secrets": [],
+      "events": [],
+      "files": 1
+    },
+    {
+      "name": "step-dialog",
+      "kind": "component",
+      "title": "StepDialog",
+      "description": "A task in steps inside one Dialog: \"Step 2 of 3\" and a bar per step, the step crossing over while the height follows, Back and Continue to the end, then the submit label; `canLeaveStep` holds a step with errors.",
+      "needs": [
+        "button",
+        "dialog"
+      ],
+      "packages": [
+        "motion",
+        "react"
+      ],
+      "bindings": [],
+      "secrets": [],
+      "events": [],
+      "files": 1
+    },
+    {
+      "name": "storage",
+      "kind": "addon",
+      "title": "File storage",
+      "description": "R2 (S3-compatible) for uploads: POST /api/files (10 MB, safe types), served with safe headers, deleted by the uploader or an admin. useUploadFile and fileUrl on the web side.",
+      "needs": [
+        "auth",
+        "db",
+        "rate-limit",
+        "resources"
+      ],
+      "packages": [
+        "hono",
+        "zod",
+        "@tanstack/react-query"
+      ],
+      "bindings": [
+        "FILES"
+      ],
+      "secrets": [],
+      "events": [],
+      "files": 6
+    },
+    {
+      "name": "switch",
+      "kind": "component",
+      "title": "Switch",
+      "description": "A setting that applies at once, with its visible label; `layout=\"row\"` for a settings row. Use Checkbox for a choice saved with a form.",
+      "needs": [],
+      "packages": [
+        "@base-ui/react",
+        "react"
+      ],
+      "bindings": [],
+      "secrets": [],
+      "events": [],
+      "files": 1
+    },
+    {
+      "name": "tag-input",
+      "kind": "component",
+      "title": "TagInput",
+      "description": "Several values from a list as chips inside the field (type, Enter to add, Backspace or × to remove). Use Combobox for one value, CheckboxGroup for a few fixed options.",
+      "needs": [
+        "chip-style",
+        "combobox-popup",
+        "field"
+      ],
+      "packages": [
+        "@base-ui/react"
+      ],
+      "bindings": [],
+      "secrets": [],
+      "events": [],
+      "files": 1
+    },
+    {
+      "name": "text-swap",
+      "kind": "component",
+      "title": "TextSwap",
+      "description": "One label replaced by another in the same width (\"Save\" → \"Saving…\" → \"Saved\"); Button uses it through `status`, reach for it directly only outside a button.",
+      "needs": [],
+      "packages": [
+        "react"
+      ],
+      "bindings": [],
+      "secrets": [],
+      "events": [],
+      "files": 1
+    },
+    {
+      "name": "textarea",
+      "kind": "component",
+      "title": "Textarea",
+      "description": "Several lines of text (a description, a note), growing from three lines, with the same edge and states as Input. Pair it with a Field.",
+      "needs": [],
+      "packages": [
+        "@base-ui/react",
+        "react"
+      ],
+      "bindings": [],
+      "secrets": [],
+      "events": [],
+      "files": 1
+    },
+    {
+      "name": "timeline",
+      "kind": "component",
+      "title": "Timeline",
+      "description": "`Timeline.Root` > `Timeline.Item` (icon or Avatar, what happened, when: relative in words, exact on hover); an activity feed or history. For records to act on, use List.",
+      "needs": [
+        "format-date"
+      ],
+      "packages": [
+        "react"
+      ],
+      "bindings": [],
+      "secrets": [],
+      "events": [],
+      "files": 1
+    },
+    {
+      "name": "toggle",
+      "kind": "component",
+      "title": "Toggle",
+      "description": "An icon button that stays pressed (Bold, Pin), named for its on state. Use ToggleGroup for several, Switch for a setting.",
+      "needs": [],
+      "packages": [
+        "@base-ui/react",
+        "react"
+      ],
+      "bindings": [],
+      "secrets": [],
+      "events": [],
+      "files": 1
+    },
+    {
+      "name": "toggle-group",
+      "kind": "component",
+      "title": "ToggleGroup",
+      "description": "Several icon toggles that can be on together (Bold, Italic). Use SegmentedControl for one view among several.",
+      "needs": [],
+      "packages": [
+        "@base-ui/react"
+      ],
+      "bindings": [],
+      "secrets": [],
+      "events": [],
+      "files": 1
+    },
+    {
+      "name": "toolbar",
+      "kind": "component",
+      "title": "Toolbar",
+      "description": "`Toolbar.Root` > `Toolbar.Button`, `Toolbar.Group`, `Toolbar.Separator`; a row of icon actions on one object, one tab stop, arrows inside.",
+      "needs": [],
+      "packages": [
+        "@base-ui/react",
+        "react"
+      ],
+      "bindings": [],
+      "secrets": [],
+      "events": [],
+      "files": 1
+    },
+    {
+      "name": "turnstile",
+      "kind": "component",
+      "title": "Turnstile",
+      "description": "Cloudflare's bot check on a public form (sign-up, contact); invisible unless Cloudflare needs a click (`appearance` interaction-only | always), follows the theme, hands `onToken` the proof the server checks.",
+      "needs": [],
+      "packages": [
+        "react"
+      ],
+      "bindings": [],
+      "secrets": [],
+      "events": [],
+      "files": 1
+    },
+    {
+      "name": "use-clipboard",
+      "kind": "hook",
+      "title": "useClipboard",
+      "description": "`copy(text)` resolves false when blocked; `isCopied` stays true 1.5s for an in-place check. CopyButton is built on it.",
+      "needs": [],
+      "packages": [
+        "react"
+      ],
+      "bindings": [],
+      "secrets": [],
+      "events": [],
+      "files": 2
+    },
+    {
+      "name": "use-debounced-value",
+      "kind": "hook",
+      "title": "useDebouncedValue",
+      "description": "The value once it stops changing (250ms), for a search that queries as typing pauses.",
+      "needs": [],
+      "packages": [
+        "react"
+      ],
+      "bindings": [],
+      "secrets": [],
+      "events": [],
+      "files": 2
+    },
+    {
+      "name": "use-local-storage",
+      "kind": "hook",
+      "title": "useLocalStorage",
+      "description": "A value kept across reloads, checked by its Zod schema on read (a stale entry gives the fallback), shared by every reader and tab: `[value, setValue, remove]`.",
+      "needs": [],
+      "packages": [
+        "zod",
+        "react"
+      ],
+      "bindings": [],
+      "secrets": [],
+      "events": [],
+      "files": 2
+    },
+    {
+      "name": "use-media-query",
+      "kind": "hook",
+      "title": "useMediaQuery",
+      "description": "Whether a media query matches, kept current. Prefer CSS breakpoints; this is for behaviour, not looks.",
+      "needs": [],
+      "packages": [
+        "react"
+      ],
+      "bindings": [],
+      "secrets": [],
+      "events": [],
+      "files": 2
+    },
+    {
+      "name": "use-online-status",
+      "kind": "hook",
+      "title": "useOnlineStatus",
+      "description": "Whether the browser is online, to say so before an action fails.",
+      "needs": [],
+      "packages": [
+        "react"
+      ],
+      "bindings": [],
+      "secrets": [],
+      "events": [],
+      "files": 1
+    },
+    {
+      "name": "version",
+      "kind": "addon",
+      "title": "Version",
+      "description": "Version Metadata: GET /api/version says which deploy answers (id, tag, upload time), for support and for a reload prompt after a release.",
+      "needs": [],
+      "packages": [
+        "hono"
+      ],
+      "bindings": [
+        "VERSION"
+      ],
+      "secrets": [],
+      "events": [],
+      "files": 2
+    },
+    {
+      "name": "virtual-rows",
+      "kind": "component",
+      "title": "VirtualRows",
+      "description": "The visible rows of a long table body; internal to DataTable, never used on its own.",
+      "needs": [],
+      "packages": [
+        "@tanstack/react-virtual",
+        "react"
+      ],
+      "bindings": [],
+      "secrets": [],
+      "events": [],
+      "files": 1
+    },
+    {
+      "name": "workflows",
+      "kind": "addon",
+      "title": "Workflows",
+      "description": "Cloudflare Workflows for processes that span minutes to weeks: steps that each run once and retry on their own, sleeps that cost nothing. Ships a welcome series (an email now, tips a day later) and an admin status endpoint.",
+      "needs": [
+        "auth",
+        "db",
+        "mail"
+      ],
+      "packages": [
+        "zod",
+        "hono"
+      ],
+      "bindings": [],
+      "secrets": [],
+      "events": [
+        "WelcomeWorkflow"
+      ],
+      "files": 4
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+/* The kit's styles, exactly as a project loads them, plus the kit's folders for Tailwind to scan:
+   the site's own files are found on their own, the kit sits outside this package. */
+@import "../../../packages/kit/src/web/app/styles.css";
+@source "../../../packages/kit/src/web";

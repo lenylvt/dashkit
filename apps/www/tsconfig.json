@@ -1,10 +1,28 @@
 {
-  "files": [],
-  "references": [
-    { "path": "./tsconfig.web.json" },
-    { "path": "./tsconfig.api.json" },
-    { "path": "./tsconfig.node.json" }
-  ],
-  // Editors read the @ alias from this file, not from the referenced ones.
-  "compilerOptions": { "paths": { "@/*": ["./src/*"] } }
+  "compilerOptions": {
+    "target": "ES2023",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "moduleDetection": "force",
+    "isolatedModules": true,
+    "allowImportingTsExtensions": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "resolveJsonModule": true,
+
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noImplicitOverride": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noFallthroughCasesInSwitch": true,
+    "noUncheckedSideEffectImports": true,
+
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "jsx": "react-jsx",
+    "types": ["vite/client", "node"],
+    // @/ is the kit, exactly as a project imports it; ~/ is the site's own code.
+    "paths": { "@/*": ["../../packages/kit/src/*"], "~/*": ["./src/*"] }
+  },
+  "include": ["src", "vite.config.ts", "cloudflare.config.ts"]
 }
