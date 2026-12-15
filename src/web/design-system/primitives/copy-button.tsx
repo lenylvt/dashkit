@@ -1,6 +1,5 @@
-import { useState } from "react";
-
 import { CheckIcon, CopyIcon } from "../foundations/icons";
+import { useClipboard } from "../foundations/use-clipboard";
 import { IconButton } from "./icon-button";
 import { IconSwap } from "./icon-swap";
 import { LiveRegion } from "./live-region";
@@ -15,23 +14,16 @@ type CopyButtonProps = {
   className?: string;
 };
 
-// Long enough to read the check, short enough to copy again right after.
-const CONFIRMATION_MS = 1500;
-
 /**
  * Copies a value at the click and confirms in place: the copy icon swaps to a check, the tooltip
  * says "Copied", a status region announces it. No toast, no dialog: the change is the answer.
  */
 export function CopyButton({ value, label, className }: CopyButtonProps) {
-  const [isCopied, setIsCopied] = useState(false);
+  const { copy: copyText, isCopied } = useClipboard();
   const toast = useToast();
 
   const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(value);
-      setIsCopied(true);
-      setTimeout(() => setIsCopied(false), CONFIRMATION_MS);
-    } catch {
+    if (!(await copyText(value))) {
       toast.show({
         title: "Couldn’t copy",
         description: "Your browser blocked the clipboard.",

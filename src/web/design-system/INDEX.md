@@ -16,6 +16,11 @@ molecules are built from primitives; features build from both. Imports only go d
 - motion-provider: LazyMotion and reduced motion, wrapped once at the root. `@/web/design-system/foundations/motion-provider`
 - contentSwapVariants: Page side-by-side in place, the Motion variants for content swapping inside one surface (StepDialog's steps, the phone menu's tabs): enters from the side it comes from, leaves the other way with a blur. With AnimatePresence popLayout and a measured height. `@/web/design-system/foundations/content-swap`
 - use-measure: an element's size, to animate height between known values. `@/web/design-system/foundations/use-measure`
+- useLocalStorage: a value kept across reloads, checked by its Zod schema on read (a stale entry gives the fallback), shared by every reader and tab: `[value, setValue, remove]`. `@/web/design-system/foundations/use-local-storage`
+- useDebouncedValue: the value once it stops changing (250ms), for a search that queries as typing pauses. `@/web/design-system/foundations/use-debounced-value`
+- useMediaQuery: whether a media query matches, kept current. Prefer CSS breakpoints; this is for behaviour, not looks. `@/web/design-system/foundations/use-media-query`
+- useOnlineStatus: whether the browser is online, to say so before an action fails. `@/web/design-system/foundations/use-online-status`
+- useClipboard: `copy(text)` resolves false when blocked; `isCopied` stays true 1.5s for an in-place check. CopyButton is built on it. `@/web/design-system/foundations/use-clipboard`
 - menu-row: `MENU_ROW` and `MENU_GROUP_LABEL`, the one look of rows in every list popup. `@/web/design-system/foundations/menu-row`
 - chip: `CHIP` and `CHIP_REMOVE`, the one look of a removable pill (Chip, TagInput). `@/web/design-system/foundations/chip`
 - field-surface: `FIELD_TRIGGER`, the closed field that opens a popup (Select, DatePicker), lined up with Input. `@/web/design-system/foundations/field-surface`
