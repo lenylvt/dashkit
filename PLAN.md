@@ -58,7 +58,7 @@ Status: `[ ]` to do, `[x]` done. One commit per line.
 **Structure**
 - [x] `packages/kit/`: the source of every item, laid out as in a project (was `apps/www` minus the site)
 - [x] `apps/www/`: the documentation site only, a static app that imports the kit; no demo dashboard
-- [x] `packages/cli/` (npm name `dashkit`): CLI, registry build, template (was `packages/dashkit`)
+- [x] `packages/cli/` (npm name `dashkit-cli`, bin `dashkit`): CLI, registry build, template (was `packages/dashkit`)
 - [x] Charts sorted into one folder per chart family plus `core/`, not 200 flat files
 - [x] Template ships no example: no `features/home`, one empty home route
 - [x] Pin oxlint to the version vite-plus bundles: a newer one cannot load `vite.config.ts`
@@ -86,6 +86,36 @@ Status: `[ ]` to do, `[x]` done. One commit per line.
 
 **Verify**
 - [x] `vp run -r check`, `test`, `build`, `e2e`; site seen at 390 and 1280, light and dark
+
+## Round 3: field report from a migration (2026-12-15)
+
+What an existing app (Tutorat) hit moving onto DashKit. Status as in round 2.
+
+**Publish**
+- [ ] `dashkit-cli` on npm: stage, approve with 2FA, then `vp dlx dashkit-cli init` on a clean cache outside this repo
+
+**CLI**
+- [x] `add` plans every file in memory and writes only when all of it fits: a failure leaves the project untouched
+- [x] A UI-only item installs in a project without env or bindings markers; `package.json` keeps its bytes when nothing changes
+- [x] `add` with no name lets you pick; `--no-install` says the steps left; new packages say to restart `vp dev --force`
+- [x] `info` lists what an item uses from the core; INDEX.md points at files, never folders (tested)
+- [x] The repo's hook link is tested
+
+**Design system**
+- [x] Preferences survive denied or full storage (private mode, sandboxed frames), stored as `dashkit:<key>`
+- [x] Phone menu: Search is a row of the menu (its stagger, its corners), not a second frame
+- [x] Toasts sit above the Menu pill on phones; dialogs stay clear of notches and scroll inside
+- [x] Tabs controlled without `defaultValue`; SegmentedControl `ref`; NumberField `onValueCommitted`; OTP and
+      NumberField `disabledReason`; Combobox server filtering; Dialog `initialFocus`
+- [x] Motion's engine loads after the first paint
+- [ ] One `foundations/messages.ts` for the built-in English strings (StatCard, AccentPicker, AppShell), to translate in one place
+- [ ] PageHeader: a slot beside the title for contextual help
+- [ ] VirtualRows on the AppShell's scroll area, for a long list that scrolls with the page
+
+**Adoption of an existing app**
+- [ ] `dashkit adopt`: tokens as an additive stylesheet mapped onto the app's own variables, UI items only, no
+      template, no config rewrite
+- [ ] A registry the shadcn CLI can read, served by the docs site
 
 ## Later
 
