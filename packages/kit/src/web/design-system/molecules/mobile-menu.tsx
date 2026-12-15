@@ -62,7 +62,6 @@ function MenuPanel({ sidebar, onNavigate, phase }: MenuPanelProps) {
 
   return (
     <Tabs.Root
-      defaultValue=""
       value={tab}
       onValueChange={(next) => {
         const from = groups.findIndex((group) => group.label === tab);
@@ -93,7 +92,14 @@ function MenuPanel({ sidebar, onNavigate, phase }: MenuPanelProps) {
               transition={spring.moderate}
             >
               <SidebarContext
-                value={{ mode: "menu", onNavigate, menu, menuPhase: itemPhase, menuGroup: tab }}
+                value={{
+                  mode: "menu",
+                  onNavigate,
+                  menu,
+                  menuPhase: itemPhase,
+                  menuGroup: tab,
+                  menuItemCount: tabItemCount,
+                }}
               >
                 {sidebar}
               </SidebarContext>

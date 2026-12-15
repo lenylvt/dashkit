@@ -31,6 +31,8 @@ type SidebarState = {
   menuPhase?: "opening" | "settled" | "closing";
   /** In the phone's menu: the group its tab shows; the others stay mounted, hidden. */
   menuGroup?: string;
+  /** In the phone's menu: how many links that group has, so what sits above them comes in after. */
+  menuItemCount?: number;
 };
 
 // Which group an item sits in, so the phone's menu can open on the current page's group.
@@ -103,12 +105,24 @@ type SearchProps = {
  * where the typing happens. Collapsed, only its icon stays, with the label in a tooltip.
  */
 function Search({ label, hotkey, onOpen }: SearchProps) {
-  const { mode, onNavigate } = use(SidebarContext);
+  const { mode, onNavigate, menuPhase, menuItemCount = 0 } = use(SidebarContext);
   const formatForAria = useFormatForAria();
+  // In the phone's menu it is the top row: in after every link as the panel grows, out first.
+  const isStaggered = mode === "menu" && menuPhase !== undefined && menuPhase !== "settled";
 
   return (
     <Tooltip label={label} side="right" disabled={mode !== "collapsed"}>
       <BaseButton
+        style={
+          isStaggered
+            ? {
+                animationDelay:
+                  menuPhase === "closing"
+                    ? "0ms"
+                    : `calc(var(--stagger-item) * ${menuItemCount + 1})`,
+              }
+            : undefined
+        }
         aria-label={mode === "collapsed" ? label : undefined}
         aria-keyshortcuts={hotkey ? formatForAria(hotkey) : undefined}
         onClick={() => {
@@ -118,8 +132,14 @@ function Search({ label, hotkey, onOpen }: SearchProps) {
         }}
         className={cn(
           // px-2.5 around the 16px icon, as the items: the icon stays put as the sidebar collapses.
-          "flex w-full shrink-0 items-center rounded-full bg-surface px-2.5 text-body text-tertiary-foreground inset-ring inset-ring-field-edge outline-accent-solid select-none",
-          mode === "menu" ? "h-11" : "h-control",
+          "flex w-full shrink-0 items-center px-2.5 text-body text-tertiary-foreground outline-accent-solid select-none",
+          // In the phone's menu it is one of its rows: the rows' height and concentric corners, on a
+          // fill instead of an edge, so it never draws a second frame inside the panel.
+          mode === "menu"
+            ? "mb-1 h-11 rounded-lg bg-fill"
+            : "h-control rounded-full bg-surface inset-ring inset-ring-field-edge",
+          isStaggered &&
+            (menuPhase === "closing" ? "animate-stagger-item-exit" : "animate-stagger-item"),
           "hit-area pressable hover:text-secondary-foreground focus-visible:outline-2 focus-visible:outline-offset-2",
         )}
       >
