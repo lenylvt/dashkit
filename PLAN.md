@@ -51,6 +51,42 @@ the same standard whoever writes it. People pick what they need; nothing else is
 | 7 | Site: home, docs, components with live demos, add-ons, systems | done (`/docs`) |
 | 8 | Verify: new projects (core only, every add-on) pass install, check, test, build; site seen at 390 and 1280, light and dark | done (8 projects pass; `vp run -r check`, `test`, `build` pass) |
 
+## Round 2: clean, public, AI-first (2026-12-15)
+
+Status: `[ ]` to do, `[x]` done. One commit per line.
+
+**Structure**
+- [x] `packages/kit/`: the source of every item, laid out as in a project (was `apps/www` minus the site)
+- [x] `apps/www/`: the documentation site only, a static app that imports the kit; no demo dashboard
+- [x] `packages/cli/` (npm name `dashkit`): CLI, registry build, template (was `packages/dashkit`)
+- [x] Charts sorted into one folder per chart family plus `core/`, not 200 flat files
+- [x] Template ships no example: no `features/home`, one empty home route
+- [x] Pin oxlint to the version vite-plus bundles: a newer one cannot load `vite.config.ts`
+
+**Design system**
+- [x] Lighter edges on fields, checks, cards and dividers, from tokens
+- [x] Sidebar icons in the tertiary gray until their item is current
+- [x] No bounce anywhere: chart springs critically damped, no overshooting easing
+- [x] Page header: the breadcrumb row always holds its place and lines up with the sidebar toggle
+- [x] Appearance: one page width for every page (small, medium or large = full, responsive) and accent colors, in
+      settings, ⌘K and the docs
+- [x] Charts read only tokens; add brush, callouts, trend line, markers, reference areas, bands, loading
+      skeletons, dither and shader reveal
+
+**Platform**
+- [x] Hono: secure headers, CSRF, request id, body limit, health route, one error shape, structured error logs
+      (no Server-Timing: it would tell any visitor how long each internal step takes)
+- [x] Cloudflare: observability (logs, traces, redacted query strings), smart placement, preview URLs, CI deploy
+      with D1 migrations, assets-only docs site
+- [ ] Cloudflare: a staging environment (`--mode staging` with its own resources), once cf documents per-mode bindings
+
+**Agents**
+- [x] Template CLAUDE.md and rules match the web rules; skills `jakubkrehel/skills` and `deslop` shipped and listed
+- [x] This repo's CLAUDE.md and README explain the three folders
+
+**Verify**
+- [x] `vp run -r check`, `test`, `build`, `e2e`; site seen at 390 and 1280, light and dark
+
 ## Later
 
 `dashkit diff` and `update`, `doctor`, charts (read the dataviz skill first), team admin (invites, roles), queues and

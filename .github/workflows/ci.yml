@@ -26,7 +26,7 @@ jobs:
           cache: true
 
       # The Env type and the Workers runtime types live in .cloudflare/types, which git ignores.
-      - run: vp -C apps/www run cf-typegen
+      - run: vp -C packages/kit run cf-typegen
 
       - run: vp run -r check
 

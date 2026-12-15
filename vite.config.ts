@@ -5,6 +5,7 @@ import { defineConfig } from "vite-plus";
 export default defineConfig({
   staged: {
     "apps/www/**": "vp -C apps/www check --fix",
-    "packages/dashkit/**": "vp -C packages/dashkit check --fix",
+    "packages/kit/**": "vp -C packages/kit check --fix",
+    "packages/cli/**": "vp -C packages/cli check --fix",
   },
 });
